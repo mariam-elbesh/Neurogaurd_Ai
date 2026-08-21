@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>NeuroGuard</title>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Shared design tokens & base styles -->
+    <link rel="stylesheet" href="shared/theme.css">
+
+    <style>
+        /* =====================================================
+           MODAL STYLES (SCOPED TO PREVENT CSS CONFLICTS)
+        ===================================================== */
+        .signup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.65);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+            backdrop-filter: blur(4px);
+        }
+
+        .signup-overlay.active {
+            display: flex;
+        }
+
+        .signup-dialog {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 580px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 30px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+            position: relative;
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* IE and Edge */
+        }
+
+        .signup-dialog::-webkit-scrollbar {
+            display: none; /* Chrome, Safari, Opera */
+            width: 0;
+            height: 0;
+        }
+
+        .signup-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        [dir="rtl"] .signup-close {
+            right: auto;
+            left: 20px;
+        }
+
+        .signup-close:hover {
+            background: var(--hover-item-bg);
+            color: var(--text-main);
+        }
+
+        .signup-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-main);
+            text-align: center;
+        }
+
+        .signup-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+            text-align: center;
+            margin-top: 5px;
+            margin-bottom: 20px;
+        }
+
+        .role-switch-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            padding: 4px;
+            background: var(--bg-card-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            margin-bottom: 18px;
+        }
+
+        .role-tab-btn {
+            height: 38px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-sub);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .role-tab-btn.active {
+            background: var(--bg-card);
+            color: var(--primary);
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+        }
+
+        .social-oauth-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .oauth-btn {
+            height: 40px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-main);
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .oauth-btn:hover {
+            background: var(--hover-item-bg);
+            border-color: var(--primary);
+        }
+
+        .oauth-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .form-sep {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            margin: 16px 0;
+            color: var(--text-muted);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .form-sep::before,
+        .form-sep::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .form-sep span {
+            padding: 0 10px;
+        }
+
+        .signup-fields {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .signup-field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .signup-field.full {
+            grid-column: 1 / -1;
+        }
+
+        .signup-field label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-sub);
+        }
+
+        .signup-field input,
+        .signup-field select {
+            height: 38px;
+            padding: 0 11px;
+            border: 1px solid var(--input-border);
+            border-radius: 8px;
+            background: var(--input-bg);
+            color: var(--text-main);
+            font-size: 13px;
+            outline: none;
+        }
+
+        .signup-field input:focus,
+        .signup-field select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(36, 99, 235, .08);
+        }
+
+        .signup-submit-btn {
+            width: 100%;
+            height: 42px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 650;
+            margin-top: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(36, 99, 235, 0.2);
+            transition: background 0.18s;
+        }
+
+        .signup-submit-btn:hover {
+            background: var(--primary-hover);
+        }
+
+        @media (max-width: 580px) {
+            .signup-fields {
+                grid-template-columns: 1fr;
+            }
+            .social-oauth-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* =====================================================
+           LANDING PAGE
+        ===================================================== */
+        .landing-page {
+            display: none;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #eef3fb 0%, #f7f9fc 340px);
+        }
+
+        body.dark-mode .landing-page {
+            background: linear-gradient(180deg, #0b1120 0%, #090e1a 340px);
+        }
+
+        .landing-page.active-landing { display: block; }
+
+        .landing-navbar {
+            height: 74px;
+            padding: 0 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        .landing-brand { display: flex; align-items: center; gap: 10px; }
+        .landing-brand .brand-icon { width: 34px; height: 34px; }
+        .landing-brand h2 { font-size: 16px; font-weight: 700; color: var(--text-main); }
+        .landing-nav-actions { display: flex; align-items: center; gap: 20px; }
+        .landing-signin { color: var(--text-sub); font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; }
+        .landing-signin:hover { color: var(--text-main); }
+        .landing-dashboard-btn { height: 40px; padding: 0 18px; border: none; border-radius: 10px; background: var(--text-main); color: var(--bg-body); font-size: 13px; font-weight: 600; cursor: pointer; }
+        .landing-dashboard-btn:hover { opacity: 0.9; }
+
+        .landing-hero {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 55px 40px 70px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            align-items: center;
+        }
+
+        .hero-badge { display: inline-block; padding: 6px 14px; border-radius: 20px; background: var(--bg-card); border: 1px solid var(--border-color); color: var(--primary); font-size: 12px; font-weight: 600; }
+        .hero-copy h1 { margin-top: 20px; font-size: 46px; line-height: 1.12; font-weight: 800; color: var(--text-main); letter-spacing: -1.2px; }
+        .hero-copy p { margin-top: 20px; font-size: 16px; line-height: 1.65; color: var(--text-muted); max-width: 480px; }
+        .hero-actions { display: flex; align-items: center; gap: 14px; margin-top: 28px; flex-wrap: wrap; }
+        .hero-btn-primary { height: 46px; padding: 0 22px; border: none; border-radius: 11px; background: var(--primary); color: white; font-size: 14px; font-weight: 650; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(36, 99, 235, .22); transition: .18s ease; }
+        .hero-btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+        .hero-btn-primary svg { width: 16px; height: 16px; }
+        [dir="rtl"] .hero-btn-primary svg { transform: scaleX(-1); }
+        .hero-btn-secondary { height: 46px; padding: 0 22px; border: 1px solid var(--border-color); border-radius: 11px; background: var(--bg-card); color: var(--text-main); font-size: 14px; font-weight: 650; }
+        .hero-btn-secondary:hover { background: var(--hover-item-bg); }
+        .hero-footnote { margin-top: 22px; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); max-width: 460px; }
+
+        .hero-visual { display: flex; flex-direction: column; gap: 18px; }
+        .hero-image-card { border-radius: 22px; overflow: hidden; border: 1px solid var(--border-color); box-shadow: 0 18px 40px rgba(0, 0, 0, .25); height: 320px; background: var(--bg-card-subtle); }
+        .hero-image-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .hero-stat-card { padding: 20px 22px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 18px; box-shadow: 0 10px 30px rgba(0, 0, 0, .15); }
+        .hero-stat-label { font-size: 11px; font-weight: 700; letter-spacing: .4px; color: var(--text-muted); text-transform: uppercase; }
+        .hero-stat-row { display: flex; align-items: baseline; gap: 10px; margin-top: 8px; }
+        .hero-stat-number { font-size: 30px; font-weight: 700; color: var(--text-main); }
+        .hero-stat-delta { font-size: 12px; font-weight: 650; color: #ef4444; }
+        .hero-stat-wave { width: 100%; height: 34px; margin-top: 14px; }
+
+        /* =====================================================
+           INFORMATIONAL PROCESS STRIP (NON-CLICKABLE)
+        ===================================================== */
+        .landing-features-row { 
+            border-top: 1px solid var(--border-color); 
+            border-bottom: 1px solid var(--border-color); 
+            background: var(--bg-card);
+            overflow-x: auto;
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* IE/Edge */
+        }
+
+        .landing-features-row::-webkit-scrollbar {
+            display: none; /* Chrome/Safari */
+        }
+
+        .features-row-inner { 
+            max-width: 1280px; 
+            margin: 0 auto; 
+            padding: 22px 40px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between;
+            gap: 24px; 
+            flex-wrap: nowrap; 
+        }
+
+        .feature-pill { 
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+            color: var(--text-main); 
+            font-size: 14px; 
+            font-weight: 600; 
+            cursor: default;
+            user-select: none;
+            white-space: nowrap;
+        }
+
+        .feature-pill-icon { 
+            width: 36px; 
+            height: 36px; 
+            border-radius: 50%; 
+            background: var(--active-item-bg); 
+            color: var(--primary); 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            flex-shrink: 0; 
+        }
+
+        .feature-pill-icon svg { 
+            width: 17px; 
+            height: 17px; 
+        }
+
+        .feature-pill svg.arrow { 
+            width: 15px; 
+            height: 15px; 
+            color: var(--text-muted); 
+            margin-left: 6px;
+        }
+
+        [dir="rtl"] .feature-pill svg.arrow { 
+            transform: scaleX(-1); 
+            margin-left: 0;
+            margin-right: 6px;
+        }
+
+        .landing-cards-section { max-width: 1280px; margin: 0 auto; padding: 55px 40px 45px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .feature-card { padding: 24px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 18px; box-shadow: var(--shadow-subtle); }
+        .feature-card h3 { font-size: 16px; font-weight: 700; color: var(--text-main); }
+        .feature-card p { margin-top: 10px; font-size: 13px; line-height: 1.65; color: var(--text-muted); }
+
+        .landing-footer-note { padding: 26px 40px 50px; text-align: center; font-size: 12.5px; color: var(--text-muted); }
+
+        /* =====================================================
+           LANDING THEME / LANGUAGE TOGGLES
+        ===================================================== */
+        .landing-toggle {
+            height: 34px;
+            min-width: 34px;
+            padding: 0 11px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background: var(--bg-card);
+            color: var(--text-sub);
+            font-size: 12.5px;
+            font-weight: 650;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: .15s ease;
+        }
+
+        .landing-toggle:hover {
+            color: var(--text-main);
+            border-color: var(--primary);
+        }
+
+        /* =====================================================
+           RESPONSIVE
+        ===================================================== */
+        @media (max-width: 1200px) {
+            .landing-hero { grid-template-columns: 1fr; }
+            .landing-cards-section { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 750px) {
+            .hero-copy h1 { font-size: 32px; }
+            .landing-navbar, .landing-hero, .features-row-inner, .landing-cards-section { padding-left: 20px; padding-right: 20px; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- =====================================================
+         SIGN UP MODAL
+    ====================================================== -->
+    <div class="signup-overlay" id="signupOverlay">
+        <div class="signup-dialog">
+            <button class="signup-close" id="closeSignupBtn">
+                <i data-lucide="x"></i>
+            </button>
+
+            <h2 class="signup-title" data-i18n="createAccountTitle">Create your NeuroGuard Account</h2>
+            <p class="signup-desc" data-i18n="createAccountSubtitle">Join our clinical neurological monitoring platform.</p>
+
+            <div class="role-switch-tabs">
+                <button type="button" class="role-tab-btn active" data-role="doctor" id="roleDoctorTab">
+                    <i data-lucide="stethoscope"></i>
+                    <span data-i18n="roleDoctor">Doctor / Clinician</span>
+                </button>
+                <button type="button" class="role-tab-btn" data-role="patient" id="rolePatientTab">
+                    <i data-lucide="user"></i>
+                    <span data-i18n="rolePatient">Patient / Caregiver</span>
+                </button>
+            </div>
+
+            <div class="form-sep">
+                <span data-i18n="orRegisterEmail">or register with medical details</span>
+            </div>
+
+            <form id="signupSubmitForm" onsubmit="handleSignup(event)">
+                <input type="hidden" id="accountRoleInput" value="doctor">
+
+                <div class="signup-fields">
+                    <div class="signup-field">
+                        <label data-i18n="fullName">Full Name</label>
+                        <input type="text" id="signFullName" required placeholder="e.g. Dr. Ahmed Hassan" data-i18n-placeholder="namePlaceholder">
+                    </div>
+                    <div class="signup-field">
+                        <label data-i18n="email">Email Address</label>
+                        <input type="email" id="signEmail" required placeholder="name@domain.com">
+                    </div>
+                    <div class="signup-field">
+                        <label data-i18n="password">Password</label>
+                        <input type="password" id="signPassword" required minlength="8" placeholder="••••••••">
+                    </div>
+                    <div class="signup-field">
+                        <label data-i18n="phone">Phone Number</label>
+                        <input type="tel" id="signPhone" placeholder="+20 100 000 0000">
+                    </div>
+                    <div class="signup-field">
+                        <label data-i18n="gender">Gender</label>
+                        <select id="signGender">
+                            <option value="male" data-i18n="genderMale">Male</option>
+                            <option value="female" data-i18n="genderFemale">Female</option>
+                        </select>
+                    </div>
+                    <div class="signup-field">
+                        <label data-i18n="dob">Date of Birth</label>
+                        <input type="date" id="signDob">
+                    </div>
+
+                    <!-- حقل الـ Location المشترك للطبيب والمريض -->
+                    <div class="signup-field full">
+                        <label data-i18n="location">Location / City, Country</label>
+                        <input type="text" id="signLocation" placeholder="e.g. Cairo, Egypt" data-i18n-placeholder="locationPlaceholder">
+                    </div>
+
+                    <!-- DOCTOR FIELDS -->
+                    <div class="signup-field doc-field">
+                        <label data-i18n="medicalLicense">Medical License Number</label>
+                        <input type="text" id="signLicense" placeholder="e.g. MD-88349">
+                    </div>
+                    <div class="signup-field doc-field">
+                        <label data-i18n="specialty">Specialty</label>
+                        <select id="signSpecialty">
+                            <option value="Neurology" data-i18n="specNeuro">Neurology - Stroke</option>
+                            <option value="Neurosurgery" data-i18n="specNeuroSurg">Neurosurgery</option>
+                            <option value="Internal Medicine" data-i18n="specGeneral">Internal Medicine</option>
+                        </select>
+                    </div>
+                    <div class="signup-field full doc-field">
+                        <label data-i18n="hospitalAffiliation">Hospital / Clinical Institution</label>
+                        <input type="text" id="signHospital" placeholder="e.g. Cairo University Hospitals">
+                    </div>
+
+                    <!-- PATIENT FIELDS -->
+                    <div class="signup-field patient-field" style="display:none;">
+                        <label data-i18n="strokeHistory">Stroke / TIA Date (if applicable)</label>
+                        <input type="date" id="signStrokeDate">
+                    </div>
+                    <div class="signup-field patient-field" style="display:none;">
+                        <label data-i18n="caregiverRelation">Registering as</label>
+                        <select id="signCaregiverRole">
+                            <option value="patient" data-i18n="selfPatient">Patient (Self)</option>
+                            <option value="caregiver" data-i18n="caregiver">Family Member / Caregiver</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="signup-submit-btn">
+                    <span data-i18n="btnCreateAccount">Create Account &amp; Continue</span>
+                    <i data-lucide="arrow-right"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================
+         LOGIN MODAL
+    ====================================================== -->
+    <div class="signup-overlay" id="loginOverlay">
+        <div class="signup-dialog">
+            <button class="signup-close" id="closeLoginBtn">
+                <i data-lucide="x"></i>
+            </button>
+
+            <h2 class="signup-title" data-i18n="loginAccountTitle">login to NeuroGuard</h2>
+            <p class="signup-desc" data-i18n="loginAccountSubtitle">Welcome back! Please choose your account type to proceed.</p>
+
+            <div class="role-switch-tabs">
+                <button type="button" class="role-tab-btn active" data-role="doctor" id="roleDoctorTabLogin">
+                    <i data-lucide="stethoscope"></i>
+                    <span data-i18n="roleDoctor">Doctor / Clinician</span>
+                </button>
+                <button type="button" class="role-tab-btn" data-role="patient" id="rolePatientTabLogin">
+                    <i data-lucide="user"></i>
+                    <span data-i18n="rolePatient">Patient / Caregiver</span>
+                </button>
+            </div>
+
+            <div class="form-sep">
+                <span data-i18n="orLoginEmail">or login with email</span>
+            </div>
+
+            <form id="loginSubmitForm" onsubmit="handleLogin(event)">
+                <input type="hidden" id="accountRoleInputLogin" value="doctor">
+
+                <div class="signup-fields">
+                    <div class="signup-field full">
+                        <label data-i18n="email">Email Address</label>
+                        <input type="email" id="loginEmail" required placeholder="name@domain.com">
+                    </div>
+                    <div class="signup-field full">
+                        <label data-i18n="password">Password</label>
+                        <input type="password" id="loginPassword" required placeholder="••••••••">
+                    </div>
+                </div>
+
+                <button type="submit" class="signup-submit-btn">
+                    <span data-i18n="btnLogin">login</span>
+                    <i data-lucide="arrow-right"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================
+         LANDING PAGE
+    ====================================================== -->
+    <div id="landingPage" class="landing-page active-landing">
+        <div class="landing-navbar">
+            <div class="landing-brand">
+                <div class="brand-icon">
+                    <i data-lucide="brain"></i>
+                </div>
+                <h2>NeuroGuard</h2>
+            </div>
+            <div class="landing-nav-actions">
+                <button class="landing-toggle" id="landingLangToggle" type="button" title="English / العربية">EN / AR</button>
+                <button class="landing-toggle" id="landingThemeToggle" type="button" title="Light / Dark">☀️</button>
+                <a href="javascript:void(0)" class="landing-signin" id="navbarSignUpBtn" data-i18n="signup">Sign Up</a>
+                <button class="landing-dashboard-btn" id="navloginBtn" data-i18n="login">
+                    login
+                </button>
+            </div>
+        </div>
+
+        <div class="landing-hero">
+            <div class="hero-copy">
+                <span class="hero-badge" data-i18n="heroBadge">
+                    Stroke ↔ Seizure risk intelligence
+                </span>
+                <h1 data-i18n="heroTitle">
+                    Understand the signal.<br>Protect what comes next.
+                </h1>
+                <p data-i18n="heroDesc">
+                    NeuroGuard connects stroke care, seizure-risk monitoring, and intelligent neurological support in one clinical platform.
+                </p>
+                <div class="hero-actions">
+                    <button class="hero-btn-primary" id="talkToAiBtn">
+                        <span data-i18n="talkToAi">Talk to NeuroGuard AI</span>
+                        <i data-lucide="arrow-right"></i>
+                    </button>
+                    <button class="hero-btn-secondary" id="exploreDashboardBtn" data-i18n="exploreDashboard">
+                        Explore Clinical Dashboard
+                    </button>
+                </div>
+                <p class="hero-footnote" data-i18n="heroFootnote">
+                    NeuroGuard supports clinical review and patient understanding. It does not diagnose epilepsy, stroke, or any other neurological condition.
+                </p>
+            </div>
+
+            <div class="hero-visual">
+                <div class="hero-image-card">
+                    <img src="https://images.unsplash.com/photo-1559757175-5700dde675bc?fm=jpg&q=80&w=1200&auto=format&fit=crop" alt="Brain MRI scan">
+                </div>
+                <div class="hero-stat-card">
+                    <div class="hero-stat-label" data-i18n="pseRiskTrajectory">
+                        Post-Stroke Epilepsy Risk Trajectory
+                    </div>
+                    <div class="hero-stat-row">
+                        <div class="hero-stat-number">62%</div>
+                        <div class="hero-stat-delta" data-i18n="statDeltaHero">↑ 11% since last assessment</div>
+                    </div>
+                    <svg class="hero-stat-wave" viewBox="0 0 300 40" preserveAspectRatio="none">
+                        <polyline points="0,22 30,22 42,8 54,34 66,22 96,22 112,10 126,32 140,22 170,22 184,8 198,32 212,22 245,22 258,10 272,30 300,20" fill="none" stroke="#2463eb" stroke-width="2"></polyline>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= INFORMATIONAL STRIP ================= -->
+        <div class="landing-features-row">
+            <div class="features-row-inner">
+                <div class="feature-pill">
+                    <span class="feature-pill-icon"><i data-lucide="activity"></i></span>
+                    <span data-i18n="featStroke">Stroke</span>
+                    <i data-lucide="arrow-right" class="arrow"></i>
+                </div>
+                <div class="feature-pill">
+                    <span class="feature-pill-icon"><i data-lucide="brain-circuit"></i></span>
+                    <span data-i18n="featBrainInjury">Brain injury</span>
+                    <i data-lucide="arrow-right" class="arrow"></i>
+                </div>
+                <div class="feature-pill">
+                    <span class="feature-pill-icon"><i data-lucide="activity"></i></span>
+                    <span data-i18n="featAbnormalActivity">Abnormal electrical activity</span>
+                    <i data-lucide="arrow-right" class="arrow"></i>
+                </div>
+                <div class="feature-pill">
+                    <span class="feature-pill-icon"><i data-lucide="chart-no-axes-combined"></i></span>
+                    <span data-i18n="featSeizureRisk">Seizure risk</span>
+                    <i data-lucide="arrow-right" class="arrow"></i>
+                </div>
+                <div class="feature-pill">
+                    <span class="feature-pill-icon"><i data-lucide="shield-check"></i></span>
+                    <span data-i18n="featContinuousMonitoring">Continuous monitoring</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="landing-cards-section">
+            <div class="feature-card">
+                <h3 data-i18n="card1Title">Patient-reported events, structured</h3>
+                <p data-i18n="card1Desc">The AI assistant asks adaptive follow-up questions and produces a structured clinical summary — never a diagnosis.</p>
+            </div>
+            <div class="feature-card">
+                <h3 data-i18n="card2Title">EEG in clinical context</h3>
+                <p data-i18n="card2Desc">Regional slowing and epileptiform activity are tied to the same risk trajectory clinicians already review.</p>
+            </div>
+            <div class="feature-card">
+                <h3 data-i18n="card3Title">Longitudinal PSE risk</h3>
+                <p data-i18n="card3Desc">Risk estimates with visible contributors, so a clinician can see why a number moved.</p>
+            </div>
+        </div>
+
+        <div class="landing-footer-note" data-i18n="landingFooter">
+            NeuroGuard demo — all patients, identifiers, and clinical values shown are fictional.
+        </div>
+    </div>
+
+    <!-- =========================================================
+         JAVASCRIPT — LANDING / AUTH MODALS + ROUTING
+    ========================================================= -->
+    <script src="shared/theme.js"></script>
+    <script>
+        let currentLang = (typeof NeuroGuardTheme !== 'undefined') ? NeuroGuardTheme.getLang() : (localStorage.getItem("ng_lang") || "en");
+        let currentTheme = (typeof NeuroGuardTheme !== 'undefined') ? NeuroGuardTheme.getTheme() : (localStorage.getItem("ng_theme") || "light");
+
+        const translations = {
+            en: {
+                signup: "Sign Up",
+                login: "login",
+                createAccountTitle: "Create your NeuroGuard Account",
+                createAccountSubtitle: "Join our intelligent neurological monitoring network.",
+                loginAccountTitle: "login to NeuroGuard",
+                loginAccountSubtitle: "Welcome back! Please choose your account type to proceed.",
+                roleDoctor: "Doctor / Clinician",
+                rolePatient: "Patient / Caregiver",
+                orRegisterEmail: "or register with medical details",
+                orLoginEmail: "or login with email",
+                namePlaceholder: "e.g. Dr. Ahmed Hassan",
+                password: "Password",
+                phone: "Phone Number",
+                gender: "Gender",
+                genderMale: "Male",
+                genderFemale: "Female",
+                dob: "Date of Birth",
+                location: "Location / City, Country",
+                locationPlaceholder: "e.g. Cairo, Egypt",
+                medicalLicense: "Medical License Number",
+                specialty: "Specialty",
+                specNeuro: "Neurology - Stroke",
+                specNeuroSurg: "Neurosurgery",
+                specGeneral: "Internal Medicine",
+                hospitalAffiliation: "Hospital / Clinical Institution",
+                strokeHistory: "Stroke / TIA Date (if applicable)",
+                caregiverRelation: "Registering as",
+                selfPatient: "Patient (Self)",
+                caregiver: "Family Member / Caregiver",
+                btnCreateAccount: "Create Account & Continue",
+                btnLogin: "login",
+                clinicalDashboard: "Clinical Dashboard",
+                heroBadge: "Stroke ↔ Seizure risk intelligence",
+                heroTitle: "Understand the signal.<br>Protect what comes next.",
+                heroDesc: "NeuroGuard connects stroke care, seizure-risk monitoring, and intelligent neurological support in one clinical platform.",
+                talkToAi: "Talk to NeuroGuard AI",
+                exploreDashboard: "Explore Clinical Dashboard",
+                heroFootnote: "NeuroGuard supports clinical review and patient understanding. It does not diagnose epilepsy, stroke, or any other neurological condition.",
+                pseRiskTrajectory: "Post-Stroke Epilepsy Risk Trajectory",
+                statDeltaHero: "↑ 11% since last assessment",
+                featStroke: "Stroke",
+                featBrainInjury: "Brain injury",
+                featAbnormalActivity: "Abnormal electrical activity",
+                featSeizureRisk: "Seizure risk",
+                featContinuousMonitoring: "Continuous monitoring",
+                card1Title: "Patient-reported events, structured",
+                card1Desc: "The AI assistant asks adaptive follow-up questions and produces a structured clinical summary — never a diagnosis.",
+                card2Title: "EEG in clinical context",
+                card2Desc: "Regional slowing and epileptiform activity are tied to the same risk trajectory clinicians already review.",
+                card3Title: "Longitudinal PSE risk",
+                card3Desc: "Risk estimates with visible contributors, so a clinician can see why a number moved.",
+                landingFooter: "NeuroGuard demo — all patients, identifiers, and clinical values shown are fictional."
+            },
+            ar: {
+                signup: "إنشاء حساب",
+                login: "تسجيل الدخول",
+                createAccountTitle: "إنشاء حساب جديد في NeuroGuard",
+                createAccountSubtitle: "انضم لمنظومة متابعة السكتات الدماغية ومخاطر النوبات العصبية.",
+                loginAccountTitle: "تسجيل الدخول إلى NeuroGuard",
+                loginAccountSubtitle: "أهلاً بك مجدداً! يرجى اختيار نوع الحساب للمتابعة.",
+                roleDoctor: "طبيب / ممارس صحي",
+                rolePatient: "مريض / مقدم رعاية",
+                orRegisterEmail: "أو سجّل عبر البيانات الطبية",
+                orLoginEmail: "أو سجّل الدخول بالبريد الإلكتروني",
+                namePlaceholder: "مثال: د. أحمد حسن",
+                password: "كلمة المرور",
+                phone: "رقم الهاتف",
+                gender: "النوع",
+                genderMale: "ذكر",
+                genderFemale: "أنثى",
+                dob: "تاريخ الميلاد",
+                location: "الموقع / المدينة، الدولة",
+                locationPlaceholder: "مثال: القاهرة، مصر",
+                medicalLicense: "رقم ترخيص مزاولة المهنة",
+                specialty: "التخصص الطبي",
+                specNeuro: "مخ وأعصاب - سكتات دماغية",
+                specNeuroSurg: "جراحة مخ وأعصاب",
+                specGeneral: "أمراض باطنة",
+                hospitalAffiliation: "المستشفى أو المركز الطبي التابع له",
+                strokeHistory: "تاريخ الإصابة بالسكتة (إن وجد)",
+                caregiverRelation: "التسجيل بصفتك",
+                selfPatient: "المريض نفسه",
+                caregiver: "أحد أفراد الأسرة / مرافق",
+                btnCreateAccount: "إنشاء الحساب والمتابعة",
+                btnLogin: "تسجيل الدخول",
+                clinicalDashboard: "لوحة المتابعة الطبية",
+                heroBadge: "نظام التنبؤ بمخاطر النوبات بعد السكتة الدماغية",
+                heroTitle: "افهم الإشارات العصبية مبكراً.<br>واحمِ المريض من الخطوة القادمة.",
+                heroDesc: "منصة ذكية متكاملة تربط بين رعاية مرضى السكتة الدماغية، ومراقبة مؤشرات نوبات الصرع، وتوفير الدعم الإكلينيكي المباشر.",
+                talkToAi: "تحدث مع المساعد الذكي NeuroGuard",
+                exploreDashboard: "استكشاف لوحة المتابعة",
+                heroFootnote: "نظام NeuroGuard مخصص للمساندة الطبية وتوضيح الحالة، ولا يعد بديلاً عن التشخيص المباشر لمرض الصرع أو السكتة الدماغية.",
+                pseRiskTrajectory: "مسار مخاطر نوبات ما بعد السكتة الدماغية",
+                statDeltaHero: "↑ زاد بنسبة 11% منذ آخر فحص",
+                featStroke: "السكتة الدماغية",
+                featBrainInjury: "إصابات الدماغ",
+                featAbnormalActivity: "النشاط الكهربائي غير الطبيعي",
+                featSeizureRisk: "مخاطر النوبات",
+                featContinuousMonitoring: "المتابعة المستمرة",
+                card1Title: "توثيق أعراض المريض بشكل منظم",
+                card1Desc: "المساعد الذكي يطرح أسئلة متابعة مرنة وبسيطة، ويحول إجابات المريض لتقرير إكلينيكي واضح دون إعطاء تشخيص نهائي.",
+                card2Title: "قراءة رسم المخ (EEG) في سياقه الصحيح",
+                card2Desc: "ربط التباطؤ الموضعي والنشاط الصرعي بنفس مسار المخاطر الذي يتابعه الطبيب المعالج.",
+                card3Title: "متابعة تطور المخاطر مع الوقت",
+                card3Desc: "تقديرات دقيقة مع توضيح العوامل المؤثرة، حتى يفهم الطبيب سبب تغير النسبة صعوداً أو هبوطاً.",
+                landingFooter: "نسخة تجريبية لـ NeuroGuard — جميع بيانات المرضى والأرقام المعروضة هي بيانات افتراضية لأغراض العرض."
+            }
+        };
+
+        function refreshIcons() {
+            try {
+                if (typeof lucide !== "undefined") {
+                    lucide.createIcons();
+                }
+            } catch (err) {
+                console.warn("lucide icons failed to load:", err);
+            }
+        }
+
+        /* =====================================================
+           LANGUAGE ENGINE
+        ===================================================== */
+        function applyLanguage(lang) {
+            currentLang = (typeof NeuroGuardTheme !== 'undefined') ? NeuroGuardTheme.applyLangAttributes(lang) : lang;
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
+            localStorage.setItem("ng_lang", currentLang);
+
+            const t = translations[currentLang] || translations.en;
+
+            document.querySelectorAll("[data-i18n]").forEach(el => {
+                const key = el.getAttribute("data-i18n");
+                if (t[key]) {
+                    el.innerHTML = t[key];
+                }
+            });
+
+            document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+                const key = el.getAttribute("data-i18n-placeholder");
+                if (t[key]) {
+                    el.placeholder = t[key];
+                }
+            });
+
+            const langBtn = document.getElementById("landingLangToggle");
+            if (langBtn) langBtn.textContent = currentLang === "ar" ? "AR / EN" : "EN / AR";
+
+            refreshIcons();
+        }
+
+        /* =====================================================
+           THEME / DARK MODE ENGINE
+        ===================================================== */
+        function applyTheme(theme) {
+            currentTheme = (typeof NeuroGuardTheme !== 'undefined') ? NeuroGuardTheme.applyTheme(theme) : theme;
+            document.body.classList.toggle("dark-mode", currentTheme === "dark");
+            localStorage.setItem("ng_theme", currentTheme);
+
+            const themeBtn = document.getElementById("landingThemeToggle");
+            if (themeBtn) themeBtn.textContent = currentTheme === "dark" ? "🌙" : "☀️";
+
+            refreshIcons();
+        }
+
+        document.getElementById("landingThemeToggle")?.addEventListener("click", () => {
+            applyTheme(currentTheme === "dark" ? "light" : "dark");
+        });
+
+        document.getElementById("landingLangToggle")?.addEventListener("click", () => {
+            applyLanguage(currentLang === "ar" ? "en" : "ar");
+        });
+
+        /* =====================================================
+           PAGE ROUTING
+        ===================================================== */
+        const CLINICAL_DASHBOARD_URL = "clinical-dashboard.html";
+        const PATIENT_PORTAL_URL = "neuroguard.html";
+
+        document.getElementById("exploreDashboardBtn")?.addEventListener("click", () => {
+            window.location.href = CLINICAL_DASHBOARD_URL;
+        });
+
+        document.getElementById("talkToAiBtn")?.addEventListener("click", () => {
+            window.location.href = PATIENT_PORTAL_URL;
+        });
+
+        /* =====================================================
+           SIGN UP & LOGIN MODALS ENGINE
+        ===================================================== */
+        const signupOverlay = document.getElementById("signupOverlay");
+        const loginOverlay = document.getElementById("loginOverlay");
+        const navbarSignUpBtn = document.getElementById("navbarSignUpBtn");
+        const navloginBtn = document.getElementById("navloginBtn");
+        const closeSignupBtn = document.getElementById("closeSignupBtn");
+        const closeLoginBtn = document.getElementById("closeLoginBtn");
+
+        const roleDoctorTab = document.getElementById("roleDoctorTab");
+        const rolePatientTab = document.getElementById("rolePatientTab");
+        const accountRoleInput = document.getElementById("accountRoleInput");
+
+        const roleDoctorTabLogin = document.getElementById("roleDoctorTabLogin");
+        const rolePatientTabLogin = document.getElementById("rolePatientTabLogin");
+        const accountRoleInputLogin = document.getElementById("accountRoleInputLogin");
+
+        function openSignupModal() {
+            closeLoginModal();
+            if (signupOverlay) {
+                signupOverlay.classList.add("active");
+                refreshIcons();
+            }
+        }
+
+        function closeSignupModal() {
+            if (signupOverlay) signupOverlay.classList.remove("active");
+        }
+
+        function openLoginModal() {
+            closeSignupModal();
+            if (loginOverlay) {
+                loginOverlay.classList.add("active");
+                refreshIcons();
+            }
+        }
+
+        function closeLoginModal() {
+            if (loginOverlay) loginOverlay.classList.remove("active");
+        }
+
+        navbarSignUpBtn?.addEventListener("click", openSignupModal);
+        navloginBtn?.addEventListener("click", openLoginModal);
+
+        closeSignupBtn?.addEventListener("click", closeSignupModal);
+        closeLoginBtn?.addEventListener("click", closeLoginModal);
+
+        signupOverlay?.addEventListener("click", function(e) {
+            if (e.target === signupOverlay) closeSignupModal();
+        });
+
+        loginOverlay?.addEventListener("click", function(e) {
+            if (e.target === loginOverlay) closeLoginModal();
+        });
+
+        // Switch role for Signup
+        function switchSignupRole(role) {
+            accountRoleInput.value = role;
+            const isDoctor = role === "doctor";
+
+            roleDoctorTab.classList.toggle("active", isDoctor);
+            rolePatientTab.classList.toggle("active", !isDoctor);
+
+            document.querySelectorAll(".doc-field").forEach(el => {
+                el.style.display = isDoctor ? "flex" : "none";
+            });
+
+            document.querySelectorAll(".patient-field").forEach(el => {
+                el.style.display = !isDoctor ? "flex" : "none";
+            });
+        }
+
+        roleDoctorTab?.addEventListener("click", () => switchSignupRole("doctor"));
+        rolePatientTab?.addEventListener("click", () => switchSignupRole("patient"));
+
+        // Switch role for Login
+        function switchLoginRole(role) {
+            accountRoleInputLogin.value = role;
+            const isDoctor = role === "doctor";
+
+            roleDoctorTabLogin.classList.toggle("active", isDoctor);
+            rolePatientTabLogin.classList.toggle("active", !isDoctor);
+        }
+
+        roleDoctorTabLogin?.addEventListener("click", () => switchLoginRole("doctor"));
+        rolePatientTabLogin?.addEventListener("click", () => switchLoginRole("patient"));
+
+        function triggerOAuth(provider, authType) {
+            const role = authType === "signup" ? accountRoleInput.value : accountRoleInputLogin.value;
+            alert(currentLang === "ar"
+                ? `جاري تحويلك للمصادقة عبر ${provider} بحساب (${role === 'doctor' ? 'طبيب' : 'مريض'})...`
+                : `Redirecting to ${provider} OAuth authentication as (${role})...`
+            );
+
+            completeAuthRouting({
+                fullName: provider + " User",
+                role: role,
+                email: `user@${provider.toLowerCase()}.com`
+            });
+        }
+
+        function handleSignup(e) {
+            e.preventDefault();
+            const role = accountRoleInput.value;
+            const payload = {
+                role: role,
+                fullName: document.getElementById("signFullName").value,
+                email: document.getElementById("signEmail").value,
+                phone: document.getElementById("signPhone").value,
+                gender: document.getElementById("signGender").value,
+                dob: document.getElementById("signDob").value,
+                location: document.getElementById("signLocation")?.value,
+                license: document.getElementById("signLicense")?.value,
+                specialty: document.getElementById("signSpecialty")?.value,
+                hospital: document.getElementById("signHospital")?.value,
+                strokeDate: document.getElementById("signStrokeDate")?.value,
+                caregiverRole: document.getElementById("signCaregiverRole")?.value
+            };
+
+            console.log("Ready to send registration payload to Backend:", payload);
+            completeAuthRouting(payload);
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const role = accountRoleInputLogin.value;
+            const payload = {
+                role: role,
+                email: document.getElementById("loginEmail").value,
+                password: document.getElementById("loginPassword").value
+            };
+
+            console.log("Ready to send login payload to Backend:", payload);
+            completeAuthRouting({
+                fullName: role === "doctor" ? "Dr. Ahmed Hassan" : (payload.email.split("@")[0] || "Patient"),
+                role: role,
+                specialty: "Neurology",
+                email: payload.email
+            });
+        }
+
+        function completeAuthRouting(userData) {
+            closeSignupModal();
+            closeLoginModal();
+
+            try {
+                localStorage.setItem("ng_user", JSON.stringify({
+                    fullName: userData.fullName || "Patient",
+                    role: userData.role || "patient",
+                    email: userData.email || ""
+                }));
+            } catch (err) {
+                /* storage disabled */
+            }
+
+            if (userData.role === "doctor") {
+                try {
+                    localStorage.setItem("ng_doctor", JSON.stringify({
+                        fullName: userData.fullName || "Dr. Ahmed Hassan",
+                        specialty: userData.specialty || "Neurology"
+                    }));
+                } catch (err) {
+                    /* fallback */
+                }
+
+                window.location.href = CLINICAL_DASHBOARD_URL;
+            } else {
+                alert(currentLang === "ar"
+                    ? `مرحباً بك ${userData.fullName || ''}! سيتم نقلك الآن إلى بوابة المريض.`
+                    : `Welcome ${userData.fullName || ''}! Redirecting to the dedicated Patient Portal.`
+                );
+
+                window.location.href = PATIENT_PORTAL_URL;
+            }
+        }
+
+        /* =====================================================
+           INITIAL BOOTSTRAP
+        ===================================================== */
+        applyTheme(currentTheme);
+        applyLanguage(currentLang);
+        refreshIcons();
+    </script>
+</body>
+
+</html>            navSettings: "Settings",
+                navPatientView: "Patient View",
+                docName: "Dr. Ahmed",
+                docDept: "Neurology",
+                welcomeTitle: "Good morning, Dr. Ahmed",
+                welcomeSubtitle: "Monitor neurological risk across your stroke patients.",
+                addPatient: "Add Patient",
+                activePatients: "Active Stroke Patients",
+                activePatientsDesc: "Currently monitored",
+                highPseRisk: "High PSE Risk",
+                highPseRiskDesc: "Risk estimate ≥ 55%",
+                riskIncreased: "Risk Increased",
+                riskIncreasedDesc: "Change in last 7 days",
+                pendingReviews: "Pending Reviews",
+                pendingReviewsDesc: "Awaiting clinician review",
+                chartTitle: "Post-Stroke Epilepsy Risk Distribution",
+                chartSubtitle: "Population risk estimates across monitored stroke patients.",
+                periodToday: "Today",
+                period7Days: "7 Days",
+                period30Days: "30 Days",
+                riskLow: "Low",
+                riskModerate: "Moderate",
+                riskHigh: "High",
+                recentAiReports: "Recent AI-Assisted Reports",
+                viewAll: "View all",
+                patientsAttention: "Patients Requiring Attention",
+                allPatients: "All patients",
+                thPatient: "Patient",
+                thAge: "Age",
+                thStrokeType: "Stroke Type",
+                thRisk: "Current PSE Risk",
+                thTrend: "Risk Trend",
+                thEeg: "Latest EEG",
+                thLastEvent: "Last Event",
+                thUpdate: "Last Update",
+                thAction: "Action",
+                thChiefConcern: "Chief Concern",
+                thTriage: "Triage",
+                thTime: "Time",
+                thStatus: "Status",
+                reviewBtn: "Review",
+                viewProfileBtn: "View profile",
+                patientsHeading: "Patients",
+                patientsSubheading: "Manage and monitor your post-stroke patients.",
+                searchPlaceholder: "Search by patient name or ID...",
+                filterAllRisk: "All risk",
+                filterHighRisk: "High Risk",
+                filterModerateRisk: "Moderate Risk",
+                filterLowRisk: "Low Risk",
+                filterAllStrokes: "All strokes",
+                strokeIschemic: "Ischemic Stroke",
+                strokeHemorrhagic: "Hemorrhagic Stroke",
+                strokeTia: "TIA",
+                filterAllEeg: "All EEG",
+                eegNormal: "Normal",
+                eegAbnormal: "Abnormal",
+                eegPending: "Pending",
+                noResults: "No patients match your search or filters.",
+                breadcrumbPatients: "Patients",
+                generateReport: "Generate Report",
+                reviewAiReport: "Review AI Report",
+                currentPseRisk: "Current PSE Risk",
+                clinicalDisclaimer: "This assessment is intended to support clinical review and does not constitute a diagnosis.",
+                trajectoryDesc: "Longitudinal risk estimate from admission to today.",
+                dotEeg: "Epileptiform EEG activity detected",
+                dotEvent: "Patient-reported seizure-like event",
+                riskContributors: "Risk Contributors",
+                whyRiskHigh: "Why is the risk estimate high?",
+                protectiveFactors: "Protective / Lower-risk Factors",
+                aiClinicalSummary: "AI Clinical Summary",
+                dataConfidence: "Data confidence:",
+                strokeProfile: "Stroke Profile",
+                fkStrokeType: "Stroke Type",
+                fkTerritory: "Stroke Territory",
+                fkCortical: "Cortical Involvement",
+                fkHemorrhagic: "Hemorrhagic Transformation",
+                fkDate: "Stroke Date",
+                fkInfarct: "Infarct characteristics",
+                neuroimaging: "Neuroimaging",
+                viewImagingReport: "View Imaging Report",
+                imagingDisclaimer: "Imaging findings shown are recorded by the clinical team. NeuroGuard does not interpret medical images.",
+                eegFindings: "EEG Findings",
+                latestEeg: "Latest EEG:",
+                eegEpileptiform: "Epileptiform",
+                eegRegionalSlowing: "Regional slowing",
+                eegSeizureActivity: "Seizure activity",
+                openEeg: "Open EEG & Seizure Risk ›",
+                clinicalTimeline: "Clinical Event Timeline",
+                clinicalReportsHeading: "Clinical Reports",
+                clinicalReportsSub: "Generate, review, and export neurological documentation.",
+                tabClinicalReports: "Clinical Reports",
+                tabAiReports: "AI-Assisted Patient Reports",
+                reportLibrary: "Report Library",
+                btnView: "View",
+                btnExport: "Export",
+                btnPrint: "Print",
+                structuredSummary: "Structured Summary",
+                fullConversation: "Full Conversation",
+                btnAddToTimeline: "Add to Patient Timeline",
+                btnMarkReviewed: "Mark Reviewed",
+                settingsSubtitle: "Account, clinical preferences, and model transparency.",
+                tabGeneral: "General",
+                tabAccount: "Account",
+                tabPrivacy: "Privacy",
+                tabModel: "Model Information",
+                appearance: "Appearance",
+                appearanceDesc: "Choose how NeuroGuard looks on this device.",
+                themeLight: "Light Theme",
+                themeLightDesc: "Bright clinical interface for daytime rounds.",
+                themeDark: "Dark Theme",
+                themeDarkDesc: "Low-light interface for night shifts and EEG review.",
+                darkThemeToggle: "Dark theme",
+                darkThemeToggleDesc: "Applies instantly across the app",
+                langRegion: "Language & region",
+                langRegionDesc: "Interface language for the clinician and patient experiences.",
+                langNote: "Language and theme preferences are stored on this device only and do not affect clinical records.",
+                profile: "Profile",
+                fullName: "Full name",
+                specialty: "Specialty",
+                email: "Email",
+                security: "Security",
+                tfa: "Two-factor authentication",
+                tfaDesc: "Required for clinical data access",
+                sessionTimeout: "Session timeout after 15 minutes",
+                patientDataControls: "Patient data controls",
+                restrictRecords: "Restrict patient records to assigned care team",
+                auditLog: "Log all record access for audit",
+                consentInfo: "Consent information",
+                consentText: "Patients consent to symptom reporting and clinical sharing when they activate NeuroGuard AI. Consent can be withdrawn at any time from the patient experience.",
+                demoEnvNote: "This is a demonstration environment. All patient records shown are fictional.",
+                modelStatus: "Validated — internal cohort",
+                modelNameLabel: "Model name",
+                modelVersionLabel: "Model version",
+                validationStatusLabel: "Validation status",
+                validationStatusVal: "Internally validated (retrospective)",
+                lastValidationDateLabel: "Last validation date",
+                lastValidationDateVal: "Jul 12, 2026",
+                modelInputsTitle: "Inputs",
+                input1: "Clinical information",
+                input2: "Stroke characteristics",
+                input3: "EEG findings",
+                input4: "Neurological events",
+                limitationsTitle: "Known limitations",
+                lim1: "Not validated prospectively or across external populations.",
+                lim2: "Performance may differ for rare stroke subtypes and paediatric patients.",
+                lim3: "Patient-reported events are unverified until clinician review.",
+                modelDisclaimer: "The model provides risk estimation and clinical decision support. It does not diagnose epilepsy and does not replace clinician judgment.",
+                sinceLastAssessment: "since last assessment",
+                highRiskBadge: "High Risk",
+                moderateRiskBadge: "Moderate Risk",
+                lowRiskBadge: "Low Risk",
+                dayPostStrokeTag: "Day {day} Post-Stroke",
+                eegTag: "EEG {status}",
+                patientIdPrefix: "Patient ID #"
+            },
+            ar: {
+                signup: "إنشاء حساب",
+                createAccountTitle: "إنشاء حساب جديد في NeuroGuard",
+                createAccountSubtitle: "انضم لمنظومة متابعة السكتات الدماغية ومخاطر النوبات العصبية.",
+                roleDoctor: "طبيب / ممارس صحي",
+                rolePatient: "مريض / مقدم رعاية",
+                orRegisterEmail: "أو سجّل عبر البيانات الطبية",
+                namePlaceholder: "مثال: د. أحمد حسن",
+                password: "كلمة المرور",
+                phone: "رقم الهاتف",
+                gender: "النوع",
+                genderMale: "ذكر",
+                genderFemale: "أنثى",
+                dob: "تاريخ الميلاد",
+                medicalLicense: "رقم ترخيص مزاولة المهنة",
+                specialty: "التخصص الطبي",
+                specNeuro: "مخ وأعصاب - سكتات دماغية",
+                specNeuroSurg: "جراحة مخ وأعصاب",
+                specGeneral: "أمراض باطنة",
+                hospitalAffiliation: "المستشفى أو المركز الطبي التابع له",
+                strokeHistory: "تاريخ الإصابة بالسكتة (إن وجد)",
+                caregiverRelation: "التسجيل بصفتك",
+                selfPatient: "المريض نفسه",
+                caregiver: "أحد أفراد الأسرة / مرافق",
+                btnCreateAccount: "إنشاء الحساب والمتابعة",
+                clinicalDashboard: "لوحة المتابعة الطبية",
+                heroBadge: "نظام التنبؤ بمخاطر النوبات بعد السكتة الدماغية",
+                heroTitle: "افهم الإشارات العصبية مبكراً.<br>واحمِ المريض من الخطوة القادمة.",
+                heroDesc: "منصة ذكية متكاملة تربط بين رعاية مرضى السكتة الدماغية، ومراقبة مؤشرات نوبات الصرع، وتوفير الدعم الإكلينيكي المباشر.",
+                talkToAi: "تحدث مع المساعد الذكي NeuroGuard",
+                exploreDashboard: "استكشاف لوحة المتابعة",
+                heroFootnote: "نظام NeuroGuard مخصص للمساندة الطبية وتوضيح الحالة، ولا يعد بديلاً عن التشخيص المباشر لمرض الصرع أو السكتة الدماغية.",
+                pseRiskTrajectory: "مسار مخاطر نوبات ما بعد السكتة الدماغية",
+                statDeltaHero: "↑ زاد بنسبة 11% منذ آخر فحص",
+                featStroke: "السكتة الدماغية",
+                featBrainInjury: "إصابات الدماغ",
+                featAbnormalActivity: "النشاط الكهربائي غير الطبيعي",
+                featSeizureRisk: "مخاطر النوبات",
+                featContinuousMonitoring: "المتابعة المستمرة",
+                card1Title: "توثيق أعراض المريض بشكل منظم",
+                card1Desc: "المساعد الذكي يطرح أسئلة متابعة مرنة وبسيطة، ويحول إجابات المريض لتقرير إكلينيكي واضح دون إعطاء تشخيص نهائي.",
+                card2Title: "قراءة رسم المخ (EEG) في سياقه الصحيح",
+                card2Desc: "ربط التباطؤ الموضعي والنشاط الصرعي بنفس مسار المخاطر الذي يتابعه الطبيب المعالج.",
+                card3Title: "متابعة تطور المخاطر مع الوقت",
+                card3Desc: "تقديرات دقيقة مع توضيح العوامل المؤثرة، حتى يفهم الطبيب سبب تغير النسبة صعوداً أو هبوطاً.",
+                landingFooter: "نسخة تجريبية لـ NeuroGuard — جميع بيانات المرضى والأرقام المعروضة هي بيانات افتراضية لأغراض العرض.",
+                appSubBrand: "دعم القرار الإكلينيكي للأعصاب",
+                navOverview: "نظرة عامة",
+                navPatients: "المرضى",
+                navAi: "المساعد الذكي",
+                navReports: "التقارير",
+                navSettings: "الإعدادات",
+                navPatientView: "واجهة المريض",
+                docName: "د. أحمد",
+                docDept: "طب المخ والأعصاب",
+                welcomeTitle: "صباح الخير، د. أحمد",
+                welcomeSubtitle: "تابع المؤشرات العصبية ومخاطر النوبات لمرضى السكتة الدماغية.",
+                addPatient: "إضافة مريض",
+                activePatients: "مرضى السكتة النشطين",
+                activePatientsDesc: "تحت المتابعة حالياً",
+                highPseRisk: "مخاطر نوبات مرتفعة",
+                highPseRiskDesc: "نسبة الخطر ≥ 55%",
+                riskIncreased: "حالات زادت خطورتها",
+                riskIncreasedDesc: "خلال آخر 7 أيام",
+                pendingReviews: "مراجعات معلقة",
+                pendingReviewsDesc: "بانتظار مراجعة الطبيب",
+                chartTitle: "توزيع مخاطر النوبات بعد السكتة الدماغية",
+                chartSubtitle: "تقديرات مستوى الخطورة لجميع المرضى المسجلين.",
+                periodToday: "اليوم",
+                period7Days: "7 أيام",
+                period30Days: "30 يوماً",
+                riskLow: "منخفض",
+                riskModerate: "متوسط",
+                riskHigh: "مرتفع",
+                recentAiReports: "أحدث التقارير بالذكاء الاصطناعي",
+                viewAll: "عرض الكل",
+                patientsAttention: "مرضى يحتاجون للمتابعة العاجلة",
+                allPatients: "كل المرضى",
+                thPatient: "المريض",
+                thAge: "العمر",
+                thStrokeType: "نوع السكتة",
+                thRisk: "نسبة الخطر الحالية",
+                thTrend: "مؤشر التغير",
+                thEeg: "آخر رسم مخ (EEG)",
+                thLastEvent: "آخر عرض مسجل",
+                thUpdate: "آخر تحديث",
+                thAction: "الإجراء",
+                thChiefConcern: "الشكوى الأساسية",
+                thTriage: "درجة الاستعجال",
+                thTime: "الوقت",
+                thStatus: "الحالة",
+                reviewBtn: "مراجعة",
+                viewProfileBtn: "عرض الملف",
+                patientsHeading: "قائمة المرضى",
+                patientsSubheading: "إدارة ومتابعة الحالة الصحية لمرضى السكتة الدماغية.",
+                searchPlaceholder: "ابحث بالاسم أو الرقم التعريفي...",
+                filterAllRisk: "كل مستويات الخطر",
+                filterHighRisk: "مخاطر عالية",
+                filterModerateRisk: "مخاطر متوسطة",
+                filterLowRisk: "مخاطر منخفضة",
+                filterAllStrokes: "كل أنواع السكتات",
+                strokeIschemic: "سكتة إقفارية (نقص تروية)",
+                strokeHemorrhagic: "سكتة دماغية نزفية",
+                strokeTia: "نوبة إقفارية عابرة (TIA)",
+                filterAllEeg: "كل نتائج رسم المخ",
+                eegNormal: "طبيعي",
+                eegAbnormal: "غير طبيعي",
+                eegPending: "معلق",
+                noResults: "لا يوجد مرضى يطابقون خيارات البحث أو التصفية الحالية.",
+                breadcrumbPatients: "المرضى",
+                generateReport: "إنشاء تقرير",
+                reviewAiReport: "مراجعة تقرير المساعد الذكي",
+                currentPseRisk: "مستوى الخطر الحالي للنوبات",
+                clinicalDisclaimer: "هذا التقييم مخصص لمساندة الفريق الطبي ولا يعد تشخيصاً نهائياً للحالة.",
+                trajectoryDesc: "تطور نسبة الخطر منذ دخول المستشفى وحتى اليوم.",
+                dotEeg: "تم رصد نشاط صرعي في رسم المخ",
+                dotEvent: "أبلغ المريض عن نوبة تشبه التشنجات",
+                riskContributors: "العوامل المسببة لزيادة الخطر",
+                whyRiskHigh: "لماذا ارتفعت نسبة الخطورة؟",
+                protectiveFactors: "العوامل الإيجابية والمطمئنة",
+                aiClinicalSummary: "الملخص الإكلينيكي الذكي",
+                dataConfidence: "دقة واكتمال البيانات:",
+                strokeProfile: "تفاصيل السكتة الدماغية",
+                fkStrokeType: "نوع السكتة",
+                fkTerritory: "المنطقة المصابة بالدماغ",
+                fkCortical: "تأثر القشرة المخية",
+                fkHemorrhagic: "تحول نزفي",
+                fkDate: "تاريخ السكتة",
+                fkInfarct: "مواصفات الاحتشاء الدماغي",
+                neuroimaging: "الأشعة العصبية",
+                viewImagingReport: "عرض تقرير الأشعة",
+                imagingDisclaimer: "النتائج المعروضة مسجلة بواسطة أطباء الأشعة، والنظام لا يقوم بتفسير الصور تلقائياً.",
+                eegFindings: "نتائج تخطيط المخ (EEG)",
+                latestEeg: "آخر تخطيط:",
+                eegEpileptiform: "نشاط صرعي",
+                eegRegionalSlowing: "تباطؤ موضعي",
+                eegSeizureActivity: "نوبات مسجلة",
+                openEeg: "فتح قسم رسم المخ ومخاطر الصرع ›",
+                clinicalTimeline: "السجل الزمني للأحداث الطبية",
+                clinicalReportsHeading: "التقارير الطبية",
+                clinicalReportsSub: "إنشاء ومراجعة وتصدير المستندات والتقارير الإكلينيكية.",
+                tabClinicalReports: "التقارير الإكلينيكية",
+                tabAiReports: "تقارير المرضى الذكية",
+                reportLibrary: "مكتبة التقارير",
+                btnView: "عرض",
+                btnExport: "تصدير",
+                btnPrint: "طباعة",
+                structuredSummary: "الملخص المنسق",
+                fullConversation: "المحادثة الكاملة مع المريض",
+                btnAddToTimeline: "إضافة للسجل الزمني للمريض",
+                btnMarkReviewed: "تحديد كمكتمل المراجعة",
+                settingsSubtitle: "إعدادات الحساب، التفضيلات الطبية، وتفاصيل النموذج الذكي.",
+                tabGeneral: "عام",
+                tabAccount: "الحساب الشخصي",
+                tabPrivacy: "الخصوصية والبيانات",
+                tabModel: "معلومات النموذج الذكي",
+                appearance: "المظهر والسمات",
+                appearanceDesc: "اختر النمط المناسب لواجهة الاستخدام على هذا الجهاز.",
+                themeLight: "المظهر الفاتح",
+                themeLightDesc: "واجهة واضحة ومناسبة لجولات المرور الصباحية.",
+                themeDark: "المظهر الداكن",
+                themeDarkDesc: "واجهة مريحة للعين في النبطشيات الليلية ومراجعة رسم المخ.",
+                darkThemeToggle: "تفعيل المظهر الداكن",
+                darkThemeToggleDesc: "يطبق فوراً على كامل أجزاء المنصة",
+                langRegion: "اللغة والمنطقة",
+                langRegionDesc: "لغة الواجهة المعروضة للطبيب وتجربة المريض.",
+                langNote: "يتم حفظ تفضيلات اللغة والمظهر على هذا المتصفح فقط دون المساس بالسجلات الطبية.",
+                profile: "الملف الشخصي",
+                fullName: "الاسم بالكامل",
+                specialty: "التخصص الطبي",
+                email: "البريد الإلكتروني",
+                security: "الأمان وحماية الحساب",
+                tfa: "التحقق بخطوتين (2FA)",
+                tfaDesc: "إلزامي للوصول إلى السجلات والبيانات الطبية",
+                sessionTimeout: "إنهاء الجلسة تلقائياً بعد 15 دقيقة خمول",
+                patientDataControls: "ضوابط بيانات المرضى",
+                restrictRecords: "قصر الاطلاع على ملف المريض لفريق الرعاية المباشر فقط",
+                auditLog: "تسجيل وحفظ كل عمليات فتح السجلات لأغراض التدقيق",
+                consentInfo: "معلومات موافقة المريض",
+                consentText: "يوافق المرضى على مشاركة الأعراض عند استخدام المساعد الذكي، ويمكنهم إلغاء الموافقة في أي وقت عبر حساب المريض.",
+                demoEnvNote: "هذه بيئة تجريبية، وجميع السجلات والأسماء المعروضة هي لأغراض العرض فقط.",
+                modelStatus: "معتمد — دراسة داخلية",
+                modelNameLabel: "اسم النموذج",
+                modelVersionLabel: "إصدار النموذج",
+                validationStatusLabel: "حالة الاعتماد",
+                validationStatusVal: "معتمد داخلياً عبر دراسة بأثر رجعي",
+                lastValidationDateLabel: "تاريخ آخر تقييم",
+                lastValidationDateVal: "12 يوليو 2026",
+                modelInputsTitle: "البيانات المدخلة في التحليل",
+                input1: "المعلومات الإكلينيكية العامة",
+                input2: "خصائص وموقع السكتة الدماغية",
+                input3: "قراءات تخطيط المخ الكهربائي (EEG)",
+                input4: "الأعراض والنوبات المسجلة",
+                limitationsTitle: "الحدود الطبية الحالية للنموذج",
+                lim1: "لم يتم اختباره بعد في دراسات استباقية واسعة النطاق.",
+                lim2: "قد تختلف دقته في أنواع السكتات النادرة أو لدى الأطفال.",
+                lim3: "أعراض المريض المسجلة تعتبر غير مؤكدة حتى يعتمدها الطبيب.",
+                modelDisclaimer: "يقدم النموذج تقديراً احتمالياً لدعم القرار الطبي فقط، ولا يشخص المرض ولا يغني عن التقييم الإكلينيكي للطبيب المختص.",
+                sinceLastAssessment: "منذ آخر تقييم",
+                highRiskBadge: "خطر مرتفع",
+                moderateRiskBadge: "خطر متوسط",
+                lowRiskBadge: "خطر منخفض",
+                dayPostStrokeTag: "اليوم {day} بعد السكتة",
+                eegTag: "رسم المخ: {status}",
+                patientIdPrefix: "رقم المريض #"
+            }
+        };
+
+        function refreshIcons() {
+            try {
+                if (typeof lucide !== "undefined") {
+                    lucide.createIcons();
+                }
+            } catch (err) {
+                console.warn("lucide icons failed to load:", err);
+            }
+        }
+
+        /* =====================================================
+           LANGUAGE ENGINE
+        ===================================================== */
+        function applyLanguage(lang) {
+            currentLang = NeuroGuardTheme.applyLangAttributes(lang);
+
+            const t = translations[currentLang] || translations.en;
+
+            document.querySelectorAll("[data-i18n]").forEach(el => {
+                const key = el.getAttribute("data-i18n");
+                if (t[key]) {
+                    el.innerHTML = t[key];
+                }
+            });
+
+            document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+                const key = el.getAttribute("data-i18n-placeholder");
+                if (t[key]) {
+                    el.placeholder = t[key];
+                }
+            });
+
+            const langBtn = document.getElementById("landingLangToggle");
+            if (langBtn) langBtn.textContent = currentLang === "ar" ? "AR / EN" : "EN / AR";
+
+            refreshIcons();
+        }
+
+        /* =====================================================
+           THEME / DARK MODE ENGINE
+        ===================================================== */
+        function applyTheme(theme) {
+            currentTheme = NeuroGuardTheme.applyTheme(theme);
+
+            const themeBtn = document.getElementById("landingThemeToggle");
+            if (themeBtn) themeBtn.textContent = currentTheme === "dark" ? "🌙" : "☀️";
+
+            refreshIcons();
+        }
+
+        document.getElementById("landingThemeToggle")?.addEventListener("click", () => {
+            applyTheme(currentTheme === "dark" ? "light" : "dark");
+        });
+
+        document.getElementById("landingLangToggle")?.addEventListener("click", () => {
+            applyLanguage(currentLang === "ar" ? "en" : "ar");
+        });
+
+        /* =====================================================
+           PAGE ROUTING
+        ===================================================== */
+        const CLINICAL_DASHBOARD_URL = "clinical-dashboard.html";
+        const PATIENT_PORTAL_URL = "neuroguard.html";
+
+        document.getElementById("navClinicalDashboardBtn")?.addEventListener("click", () => {
+            window.location.href = CLINICAL_DASHBOARD_URL;
+        });
+
+        document.getElementById("exploreDashboardBtn")?.addEventListener("click", () => {
+            window.location.href = CLINICAL_DASHBOARD_URL;
+        });
+
+        document.getElementById("talkToAiBtn")?.addEventListener("click", () => {
+            window.location.href = PATIENT_PORTAL_URL;
+        });
+
+
+        /* =====================================================
+           SIGN UP MODAL ENGINE & BACKEND PAYLOAD ROUTING
+        ===================================================== */
+        const signupOverlay = document.getElementById("signupOverlay");
+        const navbarSignUpBtn = document.getElementById("navbarSignUpBtn");
+        const closeSignupBtn = document.getElementById("closeSignupBtn");
+        const roleDoctorTab = document.getElementById("roleDoctorTab");
+        const rolePatientTab = document.getElementById("rolePatientTab");
+        const accountRoleInput = document.getElementById("accountRoleInput");
+
+        function openSignupModal() {
+            if (signupOverlay) {
+                signupOverlay.classList.add("active");
+                refreshIcons();
+            }
+        }
+
+        function closeSignupModal() {
+            if (signupOverlay) {
+                signupOverlay.classList.remove("active");
+            }
+        }
+
+        navbarSignUpBtn?.addEventListener("click", openSignupModal);
+        closeSignupBtn?.addEventListener("click", closeSignupModal);
+        signupOverlay?.addEventListener("click", function(e) {
+            if (e.target === signupOverlay) closeSignupModal();
+        });
+
+        function switchRole(role) {
+            accountRoleInput.value = role;
+            const isDoctor = role === "doctor";
+
+            roleDoctorTab.classList.toggle("active", isDoctor);
+            rolePatientTab.classList.toggle("active", !isDoctor);
+
+            document.querySelectorAll(".doc-field").forEach(el => {
+                el.style.display = isDoctor ? "flex" : "none";
+            });
+
+            document.querySelectorAll(".patient-field").forEach(el => {
+                el.style.display = !isDoctor ? "flex" : "none";
+            });
+        }
+
+        roleDoctorTab?.addEventListener("click", () => switchRole("doctor"));
+        rolePatientTab?.addEventListener("click", () => switchRole("patient"));
+
+        function triggerOAuth(provider) {
+            const role = accountRoleInput.value;
+            alert(currentLang === "ar"
+                ? `جاري تحويلك للمصادقة عبر ${provider} بحساب (${role === 'doctor' ? 'طبيب' : 'مريض'})...`
+                : `Redirecting to ${provider} OAuth authentication as (${role})...`
+            );
+
+            completeAuthRouting({
+                fullName: provider + " Medical User",
+                role: role,
+                email: `user@${provider.toLowerCase()}.com`
+            });
+        }
+
+        function handleSignup(e) {
+            e.preventDefault();
+            const role = accountRoleInput.value;
+            const payload = {
+                role: role,
+                fullName: document.getElementById("signFullName").value,
+                email: document.getElementById("signEmail").value,
+                phone: document.getElementById("signPhone").value,
+                gender: document.getElementById("signGender").value,
+                dob: document.getElementById("signDob").value,
+                license: document.getElementById("signLicense")?.value,
+                specialty: document.getElementById("signSpecialty")?.value,
+                hospital: document.getElementById("signHospital")?.value,
+                strokeDate: document.getElementById("signStrokeDate")?.value,
+                caregiverRole: document.getElementById("signCaregiverRole")?.value
+            };
+
+            console.log("Ready to send registration payload to Backend:", payload);
+            completeAuthRouting(payload);
+        }
+
+        function completeAuthRouting(userData) {
+            closeSignupModal();
+
+            try {
+                localStorage.setItem("ng_user", JSON.stringify({
+                    fullName: userData.fullName || "Patient",
+                    role: userData.role || "patient",
+                    email: userData.email || ""
+                }));
+            } catch (err) {
+                /* storage disabled */
+            }
+
+            if (userData.role === "doctor") {
+                // Hand the doctor's details to the clinical dashboard, which renders
+                // them into its header & sidebar on load.
+                try {
+                    localStorage.setItem("ng_doctor", JSON.stringify({
+                        fullName: userData.fullName || "",
+                        specialty: userData.specialty || ""
+                    }));
+                } catch (err) {
+                    /* storage disabled — dashboard just falls back to its defaults */
+                }
+
+                window.location.href = CLINICAL_DASHBOARD_URL;
+            } else {
+                // Patient Routing
+                alert(currentLang === "ar"
+                    ? `مرحباً بك ${userData.fullName || ''}! سيتم نقلك الآن إلى بوابة المريض.`
+                    : `Welcome ${userData.fullName || ''}! Redirecting to the dedicated Patient Portal.`
+                );
+
+                window.location.href = PATIENT_PORTAL_URL;
+            }
+        }
+
+
+        /* =====================================================
+           INITIAL BOOTSTRAP
+        ===================================================== */
+        applyTheme(currentTheme);
+        applyLanguage(currentLang);
+        refreshIcons();
+    </script>
+</body>
+
+</html>

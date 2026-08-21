@@ -1,0 +1,11 @@
+.venv
+test
+.env
+chroma_db
+
+__pycache__/
+cache/
+src/cache/
+src/*.json
+frontend/.vscode/
+frontend/Untitled-1.txt

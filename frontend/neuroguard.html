@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NeuroGuard — AI Neurology Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sidebar-bg:#0b0f1d;
+    --sidebar-bg-2:#0f1428;
+    --sidebar-text:#c9d1e0;
+    --sidebar-text-dim:#7c869c;
+    --sidebar-active-bg:#182140;
+    --sidebar-border:rgba(255,255,255,.06);
+    --sidebar-heading:#ffffff;
+    --sidebar-hover-bg:rgba(255,255,255,.05);
+    --accent:#5b8cff;
+    --accent-2:#8b6bff;
+  }
+  [data-theme="dark"]{
+    --bg:#0b0f1a;
+    --panel-bg:#121828;
+    --panel-bg-2:#161e33;
+    --border:#232c44;
+    --text:#e7ebf5;
+    --text-dim:#8a93a8;
+    --success:#22c55e;
+    --warning:#f5a524;
+    --danger:#ef4444;
+    --shadow: 0 10px 30px rgba(0,0,0,.35);
+  }
+  [data-theme="light"]{
+    --bg:#f4f6fb;
+    --panel-bg:#ffffff;
+    --panel-bg-2:#f7f9fd;
+    --border:#e4e8f2;
+    --text:#131a2b;
+    --text-dim:#667085;
+    --success:#16a34a;
+    --warning:#d97706;
+    --danger:#dc2626;
+    --shadow: 0 10px 25px rgba(20,30,60,.08);
+    --sidebar-bg:#ffffff;
+    --sidebar-bg-2:#f4f6fb;
+    --sidebar-text:#33405c;
+    --sidebar-text-dim:#8b93a7;
+    --sidebar-active-bg:#eef2ff;
+    --sidebar-border:#e4e8f2;
+    --sidebar-heading:#131a2b;
+    --sidebar-hover-bg:rgba(19,26,43,.05);
+  }
+
+  html{ -webkit-tap-highlight-color:rgba(0,0,0,0); overflow-x: hidden; }
+  *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:rgba(0,0,0,0);}
+  body{
+    font-family:"Inter","Segoe UI",Tahoma,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    transition:background .25s ease, color .25s ease;
+    overflow-x: hidden;
+  }
+  
+  html[dir="rtl"] body{font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif; letter-spacing:0;}
+  html[dir="rtl"] h1{font-size:21px; line-height:1.5; font-weight:700;}
+  html[dir="rtl"] h2{font-size:18px; line-height:1.6; font-weight:700;}
+  html[dir="rtl"] h3{font-size:14px; line-height:1.6; font-weight:600;}
+  html[dir="rtl"] p{font-size:12.5px; line-height:1.9;}
+  html[dir="rtl"] .eyebrow{font-size:11px; letter-spacing:0; font-weight:600;}
+  html[dir="rtl"] .muted, html[dir="rtl"] small, html[dir="rtl"] .tag,
+  html[dir="rtl"] .badge, html[dir="rtl"] .status{font-size:11px;}
+  html[dir="rtl"] .nav-item b{font-size:13px; font-weight:600;}
+  html[dir="rtl"] .brand-copy strong{font-size:15px;}
+  html[dir="rtl"] .brand-copy span{font-size:9.5px;}
+  html[dir="rtl"] .btn{font-size:12.5px;}
+  html[dir="rtl"] .stat-card strong{font-size:15px;}
+  html[dir="rtl"] .message p{font-size:12.5px; line-height:1.85;}
+  html[dir="rtl"] .chat-input input{font-size:12.5px;}
+  
+  a{color:inherit; text-decoration:none; -webkit-tap-highlight-color:transparent;}
+  button{font-family:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent;}
+
+  .app{display:flex; min-height:100vh; width: 100%; max-width: 100vw; overflow-x: hidden;}
+
+  /* ---------- SIDEBAR ---------- */
+  .sidebar{
+    width:250px;
+    flex-shrink:0;
+    background:linear-gradient(180deg,var(--sidebar-bg),var(--sidebar-bg-2));
+    color:var(--sidebar-text);
+    display:flex;
+    flex-direction:column;
+    padding:22px 16px;
+    position:sticky;
+    top:0;
+    height:100vh;
+    overflow-y:auto;
+    transition:width .2s ease;
+  }
+  .sidebar.collapsed{width:78px;}
+  .sidebar.collapsed .brand-copy,
+  .sidebar.collapsed .nav-item b,
+  .sidebar.collapsed .profile-copy,
+  .sidebar.collapsed .nav-badge{display:none;}
+  .sidebar.collapsed .nav-item{justify-content:center;}
+
+  .brand{display:flex; align-items:center; gap:10px; padding:4px 6px 22px;}
+  .logo{
+    width:38px; height:38px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(circle at 35% 30%, #7aa2ff, #4a6bd6);
+    flex-shrink:0;
+  }
+  .logo svg{width:22px; height:22px;}
+  .brand-copy{display:flex; flex-direction:column; line-height:1.2;}
+  .brand-copy strong{font-size:16px; color:var(--sidebar-heading); letter-spacing:.2px;}
+  .brand-copy span{font-size:10.5px; color:var(--sidebar-text-dim); text-transform:uppercase; letter-spacing:.6px;}
+
+  .collapse-btn{
+    display:flex; align-items:center; justify-content:center;
+    width:30px; height:30px; border-radius:8px;
+    color:var(--sidebar-text-dim); font-size:14px; cursor:pointer;
+    margin:0 0 14px auto;
+  }
+  .collapse-btn:hover{background:var(--sidebar-hover-bg); color:var(--sidebar-heading);}
+
+  nav{display:flex; flex-direction:column; gap:3px; flex:1; margin-top:6px;}
+  .nav-item{
+    display:flex; align-items:center; gap:12px;
+    padding:11px 12px; border-radius:12px;
+    color:var(--sidebar-text); font-size:14px; font-weight:500;
+    position:relative;
+    transition:background .15s ease, color .15s ease;
+  }
+  .nav-item svg{width:19px; height:19px; flex-shrink:0; stroke:currentColor;}
+  .nav-item:hover{background:var(--sidebar-hover-bg); color:var(--sidebar-heading);}
+  .nav-item.active{background:var(--sidebar-active-bg); color:var(--sidebar-heading);}
+  .nav-item.active::before{
+    content:""; position:absolute; inset-inline-start:-16px; top:8px; bottom:8px; width:3px;
+    background:var(--accent); border-radius:3px;
+  }
+  .nav-badge{
+    margin-inline-start:auto; background:var(--danger); color:#fff;
+    font-size:11px; font-weight:700; min-width:20px; height:20px;
+    border-radius:999px; display:flex; align-items:center; justify-content:center; padding:0 5px;
+  }
+
+  .sidebar-bottom{margin-top:auto; display:flex; flex-direction:column; gap:3px; padding-top:10px; border-top:1px solid var(--sidebar-border);}
+  .profile{
+    display:flex; align-items:center; gap:10px; margin-top:10px;
+    padding:10px; border-radius:12px; background:var(--sidebar-hover-bg);
+  }
+  .avatar{
+    width:34px; height:34px; border-radius:50%; flex-shrink:0;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    color:#fff; font-size:12px; font-weight:700;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .profile-copy{display:flex; flex-direction:column; line-height:1.25;}
+  .profile-copy b{color:var(--sidebar-heading); font-size:13px;}
+  .profile-copy span{font-size:11px; color:var(--sidebar-text-dim);}
+
+  /* ---------- MAIN ---------- */
+  .main{flex:1; min-width:0; padding:26px 34px 60px; overflow-x: hidden;}
+  .screen{display:none; animation:fadein .2s ease;}
+  .screen.active{display:block;}
+  @keyframes fadein{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;}}
+
+  .topbar{display:flex; align-items:center; justify-content:space-between; margin-bottom:22px; flex-wrap:wrap; gap:12px;}
+  .eyebrow{font-size:12px; font-weight:600; color:var(--text-dim); text-transform:uppercase; letter-spacing:.6px; margin-bottom:4px;}
+  h1{font-size:24px; font-weight:700;}
+  h2{font-size:20px; font-weight:700;}
+  h3{font-size:15px; font-weight:700;}
+  p{color:var(--text-dim); font-size:13.5px; line-height:1.55;}
+  .muted{color:var(--text-dim); font-size:12.5px;}
+
+  .top-actions{display:flex; align-items:center; gap:12px;}
+  .icon-btn{
+    width:38px; height:38px; border-radius:10px; border:1px solid var(--border);
+    background:var(--panel-bg); display:flex; align-items:center; justify-content:center;
+    color:var(--text); font-size:15px;
+  }
+  .icon-btn:hover{border-color:var(--accent);}
+  .lang-btn{padding:0 12px; width:auto; font-size:12.5px; font-weight:700; gap:6px;}
+  .status-dot{font-size:12px; color:var(--success); display:flex; align-items:center; gap:6px;}
+
+  .badge{
+    display:inline-block; font-size:11.5px; font-weight:600; padding:5px 11px;
+    border-radius:999px; background:rgba(91,140,255,.14); color:var(--accent); margin-bottom:10px;
+  }
+  .tag{font-size:11px; font-weight:600; padding:4px 10px; border-radius:999px; background:var(--panel-bg-2); color:var(--text-dim); border:1px solid var(--border);}
+  .tag.success{background:rgba(34,197,94,.12); color:var(--success); border-color:transparent;}
+  .tag.warning{background:rgba(245,165,36,.12); color:var(--warning); border-color:transparent;}
+
+  .btn{display:inline-flex; align-items:center; gap:8px; padding:11px 18px; border-radius:11px; font-size:13.5px; font-weight:600; border:none;}
+  .btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:#fff;}
+  .btn.secondary{background:var(--panel-bg); color:var(--text); border:1px solid var(--border);}
+  .btn.full{width:100%; justify-content:center;}
+
+  .hero{
+    display:flex; align-items:center; justify-content:space-between; gap:20px;
+    background:linear-gradient(120deg,var(--panel-bg),var(--panel-bg-2));
+    border:1px solid var(--border); border-radius:20px; padding:28px; margin-bottom:26px; box-shadow:var(--shadow);
+  }
+  .hero h2{margin-bottom:8px;}
+  .hero p{max-width:440px; margin-bottom:16px;}
+  .hero-orbit{
+    width:90px; height:90px; border-radius:50%; flex-shrink:0;
+    background:radial-gradient(circle at 40% 35%, rgba(91,140,255,.35), rgba(139,107,255,.05));
+    display:flex; align-items:center; justify-content:center; font-size:26px; color:var(--accent);
+    border:1px dashed var(--border);
+  }
+
+  .section-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; flex-wrap:wrap; gap:8px;}
+
+  .grid-4{display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:26px;}
+  .stat-card{
+    display:flex; gap:12px; align-items:flex-start; background:var(--panel-bg);
+    border:1px solid var(--border); border-radius:16px; padding:16px; box-shadow:var(--shadow);
+  }
+  .stat-card .icon{width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0;}
+  .icon.purple{background:rgba(139,107,255,.15); color:#a78bfa;}
+  .icon.blue{background:rgba(91,140,255,.15); color:var(--accent);}
+  .icon.amber{background:rgba(245,165,36,.15); color:var(--warning);}
+  .icon.green{background:rgba(34,197,94,.15); color:var(--success);}
+  .stat-card span{display:block; font-size:12px; color:var(--text-dim); margin-bottom:2px;}
+  .stat-card strong{display:block; font-size:17px;}
+  .stat-card small{color:var(--text-dim); font-size:11.5px;}
+
+  .dashboard-grid{display:grid; grid-template-columns:1.5fr 1fr; gap:18px;}
+  .panel{background:var(--panel-bg); border:1px solid var(--border); border-radius:18px; padding:20px; box-shadow:var(--shadow); margin-bottom:18px;}
+  .panel-title{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;}
+  .panel-title button{background:none; border:none; color:var(--accent); font-size:12.5px; font-weight:600;}
+
+  .timeline-row{display:flex; align-items:center; gap:12px; padding:12px 0; border-top:1px solid var(--border);}
+  .timeline-row:first-child{border-top:none;}
+  .timeline-dot{width:10px; height:10px; border-radius:50%; background:var(--border); flex-shrink:0;}
+  .timeline-dot.done{background:var(--success);}
+  .timeline-row b{display:block; font-size:13.5px; margin-bottom:2px;}
+  .timeline-row div{flex:1;}
+
+  .alert-count{background:var(--danger); color:#fff; font-size:11px; font-weight:700; width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center;}
+  .alert-card{display:flex; gap:12px; padding:14px; border-radius:14px; margin-bottom:10px; border:1px solid var(--border);}
+  .alert-card span{width:26px; height:26px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-weight:700; flex-shrink:0;}
+  .warning-alert{background:rgba(245,165,36,.08);}
+  .warning-alert span{background:rgba(245,165,36,.2); color:var(--warning);}
+  .blue-alert{background:rgba(91,140,255,.08);}
+  .blue-alert span{background:rgba(91,140,255,.2); color:var(--accent);}
+  .alert-card b{display:block; font-size:13.5px; margin-bottom:3px;}
+  .alert-card a{
+    color:var(--accent); font-size:12.5px; font-weight:700; text-decoration:none;
+    display:inline-flex; align-items:center; gap:5px; background:transparent !important; border:none;
+  }
+  .alert-card a:hover{text-decoration:underline;}
+  .rtl-flip{display:inline-block;}
+  html[dir="rtl"] .rtl-flip{transform:scaleX(-1);}
+
+  /* ---------- AI ASSISTANT ---------- */
+  .assistant-layout{
+    display:grid; 
+    grid-template-columns: 230px minmax(0, 1fr) 280px; 
+    gap:16px; 
+    align-items:start;
+    width: 100%;
+  }
+  .assistant-side{display:flex; flex-direction:column; gap:14px; min-width: 0;}
+  
+  .chat-sidebar-panel {
+    background: var(--panel-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .new-chat-btn {
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    padding: 10px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 12.5px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .new-chat-btn:hover {
+    background: var(--accent);
+    color: #fff;
+  }
+  .role-selector {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .role-selector label {
+    font-size: 11px;
+    color: var(--text-dim);
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  .role-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    background: var(--panel-bg-2);
+    padding: 3px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .role-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    font-size: 11px;
+    padding: 6px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    text-align: center;
+  }
+  .role-btn.active {
+    background: var(--accent);
+    color: #fff;
+  }
+  .history-section {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 280px;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .history-section::-webkit-scrollbar { display: none; }
+  .history-title {
+    font-size: 11px;
+    color: var(--text-dim);
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .history-item {
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text);
+    font-size: 12px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .history-item:hover, .history-item.active {
+    background: var(--panel-bg-2);
+    border-color: var(--border);
+    color: var(--accent);
+  }
+
+  .chat{background:var(--panel-bg); border:1px solid var(--border); border-radius:18px; display:flex; flex-direction:column; height:560px; box-shadow:var(--shadow); min-width: 0;}
+  .chat-head{display:flex; align-items:center; justify-content:space-between; padding:14px 18px; border-bottom:1px solid var(--border);}
+  .chat-head > div{display:flex; align-items:center; gap:10px;}
+  .online{width:9px; height:9px; border-radius:50%; background:var(--success); display:inline-block;}
+  .chat-head b{font-size:13.5px; display:block;}
+  .chat-head small{color:var(--text-dim); font-size:11.5px;}
+
+  .chat-body{
+    flex:1; 
+    overflow-y:auto; 
+    padding:18px; 
+    display:flex; 
+    flex-direction:column; 
+    gap:14px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .chat-body::-webkit-scrollbar { display: none; }
+
+  .message{display:flex; gap:10px; max-width:88%;}
+  .message.user{align-self:flex-end; flex-direction:row-reverse;}
+  .message.user p{background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:#fff;}
+  .chat-avatar{width:28px; height:28px; border-radius:8px; background:rgba(91,140,255,.15); color:var(--accent); display:flex; align-items:center; justify-content:center; font-size:13px; flex-shrink:0;}
+  .message p{background:var(--panel-bg-2); border:1px solid var(--border); border-radius:14px; padding:12px 14px; font-size:13.5px; color:var(--text);}
+  .answer-meta{display:flex; gap:14px; margin-top:6px; font-size:11px; color:var(--text-dim); flex-wrap: wrap;}
+  .answer-meta b{color:var(--success);}
+  .suggested{display:flex; gap:8px; flex-wrap:wrap; align-items:center;}
+  .suggested span{font-size:11.5px; color:var(--text-dim); width:100%;}
+  .suggested button{background:var(--panel-bg-2); border:1px solid var(--border); color:var(--text); font-size:12px; padding:8px 12px; border-radius:999px;}
+  .suggested button:hover{border-color:var(--accent); color:var(--accent);}
+  .urgent-tool span{color:var(--danger); font-weight:700;}
+  .urgent-tool b{font-size:12.5px; display:block;}
+  .urgent-tool small{font-size:11px; color:var(--text-dim);}
+  .urgent-tool button{margin-inline-start:auto; background:var(--danger); color:#fff; border:none; font-size:11.5px; padding:7px 12px; border-radius:8px; font-weight:600;}
+  .chat-input{display:flex; align-items:center; gap:10px; padding:14px 18px; border-top:1px solid var(--border);}
+  .chat-input span{color:var(--text-dim);}
+  .chat-input input{flex:1; background:var(--panel-bg-2); border:1px solid var(--border); border-radius:12px; padding:11px 14px; color:var(--text); font-size:13px; min-width: 0;}
+  .chat-input input:focus{outline:none; border-color:var(--accent);}
+  .chat-input button{background:var(--accent); color:#fff; border:none; padding:11px 16px; border-radius:12px; font-weight:600; font-size:13px; flex-shrink: 0;}
+
+  .side-section{
+    background:var(--panel-bg); 
+    border:1px solid var(--border); 
+    border-radius:16px; 
+    padding:16px; 
+    min-width: 0;
+    overflow: hidden; 
+  }
+  
+  /* Quick Symptom Categories Styling - Large & Spacious buttons style */
+  .side-section h3 { font-size: 14.5px; margin-bottom: 6px; font-weight: 700; }
+  .symptom-category-group { margin-top: 12px; }
+  .symptom-category-group h4 { font-size: 12px; color: var(--text-dim); margin-bottom: 6px; font-weight: 600; }
+  .quick-grid{display:flex; flex-wrap: wrap; gap:8px; margin-top:4px;}
+  .quick-grid button{
+    background:var(--panel-bg-2); 
+    border:1px solid var(--border); 
+    color:var(--text); 
+    font-size:11px; 
+    padding:4px 10px; 
+    border-radius:999px; 
+    text-align: left; 
+    transition: all 0.2s;
+    line-height: 1.4;
+    font-weight: 500;
+  }
+  html[dir="rtl"] .quick-grid button { text-align: right; }
+  .quick-grid button:hover{border-color:var(--accent); color:var(--accent); background: rgba(91,140,255,0.08);}
+
+  .map{height:90px; border-radius:12px; background:var(--panel-bg-2); position:relative; margin:8px 0; overflow:hidden; border:1px solid var(--border);}
+  .map-pin{position:absolute; top:44%; left:48%; color:var(--accent); font-size:18px;}
+  .map-pin.big{font-size:26px;}
+  .map-road{position:absolute; background:var(--border);}
+  .r1{width:100%; height:2px; top:30%;} .r2{width:2px; height:100%; left:60%;} .r3{width:70%; height:2px; top:70%; left:15%;}
+  .tip{font-size:12px; color:var(--text-dim); margin-top:6px;}
+
+  /* Footer tiny tips style stacked on the left */
+  .chat-footer-tips {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: 10.5px;
+    color: var(--text-dim);
+    margin-top: 10px;
+    padding: 0 4px;
+    gap: 3px;
+  }
+
+  /* ---------- EEG ---------- */
+  .eeg-top{display:grid; grid-template-columns:1.4fr 1fr; gap:18px; margin-bottom:20px;}
+  .eeg-summary .risk-badge{font-size:22px; font-weight:800; color:var(--warning);}
+  .risk-bar{height:9px; border-radius:999px; background:var(--panel-bg-2); margin:14px 0 8px; overflow:hidden; border:1px solid var(--border);}
+  .risk-bar span{display:block; height:100%; width:62%; background:linear-gradient(90deg,var(--success),var(--warning));}
+  .risk-foot{display:flex; justify-content:space-between; font-size:11px; color:var(--text-dim);}
+  .finding{margin-top:10px; padding-top:10px; border-top:1px solid var(--border);}
+  .status{display:inline-block; font-size:11px; font-weight:700; padding:3px 9px; border-radius:999px; margin-bottom:6px;}
+  .status.abnormal{background:rgba(239,68,68,.12); color:var(--danger);}
+  .status.normal-status{background:rgba(34,197,94,.12); color:var(--success);}
+  .finding b{display:block; font-size:14px; margin:2px 0;}
+
+  .eeg-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:14px 0;}
+  .eeg-card{border:1px solid var(--border); border-radius:14px; padding:14px; background:var(--panel-bg-2);}
+  .eeg-card > div:first-child{display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;}
+  .eeg-card small{color:var(--text-dim); font-size:11.5px;}
+  .wave{height:36px; margin-top:10px; border-radius:8px; background:repeating-linear-gradient(90deg, var(--danger) 0 2px, transparent 2px 8px); opacity:.5;}
+  .normal-wave{background:repeating-linear-gradient(90deg, var(--success) 0 2px, transparent 2px 8px);}
+  .arrow-line{text-align:center; color:var(--text-dim); font-size:20px; margin:6px 0;}
+  .risk-increase{text-align:center; background:rgba(245,165,36,.08); border:1px solid rgba(245,165,36,.25); border-radius:12px; padding:12px;}
+  .risk-increase b{color:var(--warning); display:block; margin-bottom:2px;}
+  .risk-increase span{font-size:12.5px; color:var(--text-dim);}
+
+  /* ---------- ARTICLES ---------- */
+  .featured-article{display:flex; align-items:center; justify-content:space-between; gap:20px; background:var(--panel-bg); border:1px solid var(--border); border-radius:20px; padding:26px; margin-bottom:24px; box-shadow:var(--shadow);}
+  .featured-article h2{margin:8px 0;}
+  .featured-article p{max-width:420px; margin-bottom:14px;}
+  .article-art{width:90px; height:90px; border-radius:20px; background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:#fff; font-size:28px; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .article-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px;}
+  .article-card{background:var(--panel-bg); border:1px solid var(--border); border-radius:16px; overflow:hidden; box-shadow:var(--shadow);}
+  .article-image{height:90px; display:flex; align-items:center; justify-content:center; font-size:24px; color:#fff;}
+  .image-one{background:linear-gradient(135deg,#5b8cff,#8b6bff);}
+  .image-two{background:linear-gradient(135deg,#22c55e,#5b8cff);}
+  .image-three{background:linear-gradient(135deg,#f5a524,#ef4444);}
+  .article-copy{padding:14px;}
+  .article-copy span{font-size:11px; color:var(--accent); font-weight:700;}
+  .article-copy h3{margin:6px 0;}
+  .article-copy a{color:var(--accent); font-size:12.5px; font-weight:600;}
+
+  /* ---------- DOCTORS ---------- */
+  .doctor-layout{display:grid; grid-template-columns:1fr 1fr; gap:18px;}
+  .doctor-map{position:relative; border-radius:18px; background:var(--panel-bg-2); border:1px solid var(--border); min-height:340px; overflow:hidden;}
+  .map-label{position:absolute; top:14px; left:14px; font-size:12px; background:var(--panel-bg); padding:6px 12px; border-radius:999px; border:1px solid var(--border);}
+  .fake-road{position:absolute; background:var(--border);}
+  .a{width:100%; height:2px; top:35%;} .b{width:2px; height:100%; left:50%;} .c{width:60%; height:2px; top:65%; left:20%;}
+  .doctor-list{display:flex; flex-direction:column; gap:12px;}
+  .search-box{display:flex; align-items:center; gap:10px; background:var(--panel-bg); border:1px solid var(--border); border-radius:12px; padding:12px 14px; color:var(--text-dim); font-size:13px;}
+  .doctor-card{display:flex; align-items:center; gap:12px; background:var(--panel-bg); border:1px solid var(--border); border-radius:16px; padding:14px; box-shadow:var(--shadow);}
+  .doctor-avatar{width:42px; height:42px; border-radius:12px; background:rgba(91,140,255,.15); color:var(--accent); font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .doctor-card > div:nth-child(2){flex:1;}
+  .doctor-card h3{font-size:13.5px;}
+  .doctor-card p{margin:2px 0;}
+  .doctor-card span{font-size:11.5px; color:var(--success); font-weight:600;}
+  .doctor-card button{background:var(--panel-bg-2); border:1px solid var(--border); color:var(--text); font-size:12px; padding:8px 14px; border-radius:10px; font-weight:600;}
+
+  /* ---------- SETTINGS / PROFILE ---------- */
+  .settings-panel{padding:6px;}
+  .setting-row{display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px 8px; border-top:1px solid var(--border);}
+  .setting-row:first-child{border-top:none;}
+  .setting-row h3{margin-bottom:3px;}
+  select{background:var(--panel-bg-2); border:1px solid var(--border); color:var(--text); padding:9px 12px; border-radius:10px; font-size:13px;}
+  .appearance-options{display:flex; gap:16px; font-size:13px;}
+  .appearance-options label{display:flex; align-items:center; gap:6px;}
+  .toggle{position:relative; width:44px; height:24px; display:inline-block;}
+  .toggle input{opacity:0; width:0; height:0;}
+  .toggle span{position:absolute; inset:0; background:var(--border); border-radius:999px; transition:.2s;}
+  .toggle span::before{content:""; position:absolute; width:18px; height:18px; left:3px; top:3px; background:#fff; border-radius:50%; transition:.2s;}
+  .toggle input:checked + span{background:var(--accent);}
+  .toggle input:checked + span::before{transform:translateX(20px);}
+  html[dir="rtl"] .toggle input:checked + span::before{transform:translateX(-20px);}
+
+  .profile-card-lg{display:flex; align-items:center; gap:16px; background:var(--panel-bg); border:1px solid var(--border); border-radius:18px; padding:22px; margin-bottom:18px; box-shadow:var(--shadow);}
+  .avatar-lg{width:64px; height:64px; border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:#fff; font-weight:700; font-size:22px; display:flex; align-items:center; justify-content:center;}
+
+  footer{text-align:center; color:var(--text-dim); font-size:12px; margin-top:30px;}
+
+  @media (max-width: 1024px){
+    .assistant-layout{grid-template-columns:1fr; max-width: 100%;}
+    .grid-4{grid-template-columns:repeat(2,1fr);}
+    .dashboard-grid, .eeg-top, .doctor-layout{grid-template-columns:1fr;}
+    .article-grid{grid-template-columns:1fr;}
+    .sidebar{position:fixed; z-index:50; box-shadow:var(--shadow);}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 4.5c-2 0-3.4 1.5-3.4 3.2 0 .6.2 1.1.4 1.6-1.1.5-1.9 1.6-1.9 3 0 1.2.6 2.2 1.6 2.8-.2.4-.3.9-.3 1.4 0 1.9 1.6 3.5 3.6 3.5.5 0 1-.1 1.4-.3.5.8 1.4 1.3 2.4 1.3s1.9-.5 2.4-1.3c.4.2.9.3 1.4.3 2 0 3.6-1.6 3.6-3.5 0-.5-.1-1-.3-1.4 1-.6 1.6-1.6 1.6-2.8 0-1.4-.8-2.5-1.9-3 .2-.5.4-1 .4-1.6 0-1.7-1.4-3.2-3.4-3.2-.6 0-1.1.1-1.6.4C14.4 3.5 13.3 3 12 3s-2.4.5-3 1.9c-.5-.3-1-.4-1.6-.4Z"/>
+          <path d="M12 4.5v15"/>
+          <path d="M9 8c1 .6 1 2 0 2.6M15 8c-1 .6-1 2 0 2.6M8 13.5c1.2.4 1.2 2 0 2.4M16 13.5c-1.2.4-1.2 2 0 2.4"/>
+        </svg>
+      </div>
+      <div class="brand-copy">
+        <strong>NeuroGuard</strong>
+        <span data-en="Neurological Companion" data-ar="رفيقك العصبي">Neurological Companion</span>
+      </div>
+    </div>
+
+    <div class="collapse-btn" id="collapseBtn" title="Collapse sidebar">☰</div>
+
+    <nav>
+      <a class="nav-item active" href="#dashboard" data-target="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+        <b data-en="Home" data-ar="الرئيسية">Home</b>
+      </a>
+      <a class="nav-item" href="#assistant" data-target="assistant">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8.5 4.2c-1.7 0-2.9 1.3-2.9 2.7 0 .4.1.8.3 1.2C4.9 8.5 4.2 9.5 4.2 10.6c0 1 .5 1.9 1.3 2.4-.1.3-.2.7-.2 1.1 0 1.6 1.3 2.9 3 2.9.1.6.4 1.2.8 1.6M15.5 4.2c1.7 0 2.9 1.3 2.9 2.7 0 .4-.1.8-.3 1.2 1 .4 1.7 1.4 1.7 2.5 0 1-.5 1.9-1.3 2.4.1.3.2.7.2 1.1 0 1.6-1.3 2.9-3 2.9-.1.6-.4 1.2-.8 1.6"/>
+          <path d="M12 5v13.5"/>
+          <circle cx="12" cy="19.5" r="1.3"/>
+          <path d="M8 8.3h2M14 8.3h2M8.3 13h1.7M14 13h1.7"/>
+        </svg>
+        <b data-en="AI Assistant" data-ar="المساعد الذكي">AI Assistant</b>
+      </a>
+      <a class="nav-item" href="#journey" data-target="journey">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round">
+          <path d="M5 18l4.5-6 4 3L18 6"/>
+          <circle cx="5" cy="18" r="1.8" fill="currentColor" stroke="none"/>
+          <circle cx="9.5" cy="12" r="1.8" fill="currentColor" stroke="none"/>
+          <circle cx="13.5" cy="15" r="1.8" fill="currentColor" stroke="none"/>
+          <circle cx="18" cy="6" r="1.8" fill="currentColor" stroke="none"/>
+        </svg>
+        <b data-en="My Neurological Journey" data-ar="رحلتي العصبية">My Neurological Journey</b>
+      </a>
+      <a class="nav-item" href="#eeg" data-target="eeg">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7"><path d="M2 12h4l2 6 4-14 2 8h4l2-6 4 6"/></svg>
+        <b data-en="EEG &amp; Seizure Risk" data-ar="تخطيط الدماغ ومخاطر النوبات">EEG &amp; Seizure Risk</b>
+      </a>
+      <a class="nav-item" href="#alerts" data-target="alerts">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+        <b data-en="Alerts" data-ar="التنبيهات">Alerts</b>
+        <span class="nav-badge">2</span>
+      </a>
+      <a class="nav-item" href="#articles" data-target="articles">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/><path d="M20 18a2.5 2.5 0 0 1-2.5 2.5H4"/></svg>
+        <b data-en="Articles" data-ar="المقالات">Articles</b>
+      </a>
+      <a class="nav-item" href="#doctors" data-target="doctors">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 3v6.5a4 4 0 0 0 8 0V3"/>
+          <path d="M10 9.5v2.5a5.5 5.5 0 0 0 11 0v-1"/>
+          <circle cx="20.5" cy="9.5" r="1.6"/>
+          <circle cx="6" cy="3" r="1.1" fill="currentColor" stroke="none"/>
+          <circle cx="14" cy="3" r="1.1" fill="currentColor" stroke="none"/>
+        </svg>
+        <b data-en="Find a Doctor" data-ar="ابحث عن طبيب">Find a Doctor</b>
+      </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <a class="nav-item" href="#settings" data-target="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l-.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.6V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.6 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.6 1Z"/></svg>
+        <b data-en="Settings" data-ar="الإعدادات">Settings</b>
+      </a>
+      <a class="nav-item" href="#profile" data-target="profile">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg>
+        <b data-en="My Profile" data-ar="ملفي الشخصي">My Profile</b>
+      </a>
+      <div class="profile">
+        <div class="avatar" id="userAvatar">U</div>
+        <div class="profile-copy"><b id="userName">Patient</b><span data-en="Patient" data-ar="مريض">Patient</span></div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- DASHBOARD -->
+    <section id="dashboard" class="screen active">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" data-en="Good evening" data-ar="مساء الخير">Good evening</p>
+          <h1 data-en="Your neurological overview" data-ar="نظرة عامة على حالتك العصبية">Your neurological overview</h1>
+        </div>
+        <div class="top-actions">
+          <span class="status-dot">● <span data-en="System online" data-ar="النظام متصل">System online</span></span>
+          <button class="icon-btn" id="themeToggle" title="Toggle theme">🌙</button>
+          <button class="icon-btn lang-btn" id="langToggle" title="Toggle language">EN / AR</button>
+        </div>
+      </header>
+
+      <div class="hero">
+        <div>
+          <span class="badge" data-en="AI-powered monitoring" data-ar="مراقبة مدعومة بالذكاء الاصطناعي">AI-powered monitoring</span>
+          <h2 data-en="Stay informed. Stay protected." data-ar="ابقَ على اطلاع. ابقَ محميًا.">Stay informed. Stay protected.</h2>
+          <p data-en="NeuroGuard helps you understand neurological symptoms, review EEG trends and find the right care when you need it." data-ar="يساعدك NeuroGuard على فهم الأعراض العصبية، ومراجعة نتائج تخطيط الدماغ، وإيجاد الرعاية المناسبة عند الحاجة.">NeuroGuard helps you understand neurological symptoms, review EEG trends and find the right care when you need it.</p>
+          <a href="#assistant" data-target="assistant" class="btn primary internal-link"><span data-en="Ask AI Assistant" data-ar="اسأل المساعد الذكي">Ask AI Assistant</span> <span>→</span></a>
+        </div>
+        <div class="hero-orbit"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="30" height="30"><path d="M9 4.5c-2 0-3.4 1.5-3.4 3.2 0 .6.2 1.1.4 1.6-1.1.5-1.9 1.6-1.9 3 0 1.2.6 2.2 1.6 2.8-.2.4-.3.9-.3 1.4 0 1.9 1.6 3.5 3.6 3.5.5 0 1-.1 1.4-.3.5.8 1.4 1.3 2.4 1.3s1.9-.5 2.4-1.3c.4.2.9.3 1.4.3 2 0 3.6-1.6 3.6-3.5 0-.5-.1-1-.3-1.4 1-.6 1.6-1.6 1.6-2.8 0-1.4-.8-2.5-1.9-3 .2-.5.4-1 .4-1.6 0-1.7-1.4-3.2-3.4-3.2-.6 0-1.1.1-1.6.4C14.4 3.5 13.3 3 12 3s-2.4.5-3 1.9c-.5-.3-1-.4-1.6-.4Z"/><path d="M12 4.5v15"/></svg></span></div>
+      </div>
+
+      <div class="section-head">
+        <div><span class="eyebrow" data-en="Your health" data-ar="صحتك">Your health</span><h3 data-en="Quick overview" data-ar="نظرة سريعة">Quick overview</h3></div>
+        <span class="muted"><span data-en="Updated today" data-ar="تم التحديث اليوم">Updated today</span> · 08:42 PM</span>
+      </div>
+
+      <div class="grid-4">
+        <article class="stat-card"><span class="icon purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="17" height="17"><path d="M9 4.5c-2 0-3.4 1.5-3.4 3.2 0 .6.2 1.1.4 1.6-1.1.5-1.9 1.6-1.9 3 0 1.2.6 2.2 1.6 2.8-.2.4-.3.9-.3 1.4 0 1.9 1.6 3.5 3.6 3.5.5 0 1-.1 1.4-.3.5.8 1.4 1.3 2.4 1.3s1.9-.5 2.4-1.3c.4.2.9.3 1.4.3 2 0 3.6-1.6 3.6-3.5 0-.5-.1-1-.3-1.4 1-.6 1.6-1.6 1.6-2.8 0-1.4-.8-2.5-1.9-3 .2-.5.4-1 .4-1.6 0-1.7-1.4-3.2-3.4-3.2-.6 0-1.1.1-1.6.4C14.4 3.5 13.3 3 12 3s-2.4.5-3 1.9c-.5-.3-1-.4-1.6-.4Z"/><path d="M12 4.5v15"/></svg></span><div><span data-en="AI risk estimate" data-ar="تقدير الخطر بالذكاء الاصطناعي">AI risk estimate</span><strong data-en="Low" data-ar="منخفض">Low</strong><small><span data-en="Confidence" data-ar="نسبة الثقة">Confidence</span> 91%</small></div></article>
+        <article class="stat-card"><span class="icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="17" height="17"><path d="M2 12h4l2 6 4-14 2 8h4l2-6 4 6"/></svg></span><div><span data-en="Latest EEG" data-ar="آخر تخطيط دماغ">Latest EEG</span><strong data-en="Normal" data-ar="طبيعي">Normal</strong><small>Aug 18, 2026</small></div></article>
+        <article class="stat-card"><span class="icon amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="17" height="17"><path d="M3 12h4l2-6 3 12 2-9 2 3h5"/></svg></span><div><span data-en="Symptoms logged" data-ar="الأعراض المسجلة">Symptoms logged</span><strong>04</strong><small data-en="Last 30 days" data-ar="آخر 30 يومًا">Last 30 days</small></div></article>
+        <article class="stat-card"><span class="icon green">✓</span><div><span data-en="Care plan" data-ar="خطة الرعاية">Care plan</span><strong data-en="On track" data-ar="على المسار الصحيح">On track</strong><small><span data-en="Next review in 12 days" data-ar="المراجعة القادمة خلال 12 يومًا">Next review in 12 days</span></small></div></article>
+      </div>
+
+      <div class="dashboard-grid">
+        <article class="panel">
+          <div class="panel-title"><div><span class="eyebrow" data-en="Monitoring" data-ar="المتابعة">Monitoring</span><h3 data-en="Your neurological journey" data-ar="رحلتك العصبية">Your neurological journey</h3></div><button class="internal-link" data-target="journey" data-en="View all" data-ar="عرض الكل">View all</button></div>
+          <div class="timeline">
+            <div class="timeline-row"><span class="timeline-dot done"></span><div><b data-en="Latest assessment completed" data-ar="اكتمل آخر تقييم">Latest assessment completed</b><p><span data-en="AI symptom assessment" data-ar="تقييم الأعراض بالذكاء الاصطناعي">AI symptom assessment</span> · <span data-en="Today" data-ar="اليوم">Today</span></p></div><span class="tag success" data-en="Complete" data-ar="مكتمل">Complete</span></div>
+            <div class="timeline-row"><span class="timeline-dot done"></span><div><b data-en="EEG report reviewed" data-ar="تمت مراجعة تقرير التخطيط">EEG report reviewed</b><p><span data-en="Regional slowing observed" data-ar="لوحظ تباطؤ إقليمي">Regional slowing observed</span> · Aug 18</p></div><span class="tag warning" data-en="Review" data-ar="مراجعة">Review</span></div>
+            <div class="timeline-row"><span class="timeline-dot"></span><div><b data-en="Follow-up appointment" data-ar="موعد المتابعة">Follow-up appointment</b><p><span data-en="Neurology consultation" data-ar="استشارة عصبية">Neurology consultation</span> · Aug 30</p></div><span class="tag" data-en="Upcoming" data-ar="قادم">Upcoming</span></div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-title"><div><span class="eyebrow" data-en="Attention" data-ar="انتبه">Attention</span><h3 data-en="Safety alerts" data-ar="تنبيهات السلامة">Safety alerts</h3></div><span class="alert-count">2</span></div>
+          <div class="alert-card warning-alert"><span>!</span><div><b data-en="EEG finding needs review" data-ar="نتيجة تخطيط الدماغ تحتاج مراجعة">EEG finding needs review</b><p data-en="Your latest report contains a finding that should be discussed with your neurologist." data-ar="يحتوي تقريرك الأخير على نتيجة يجب مناقشتها مع طبيب الأعصاب.">Your latest report contains a finding that should be discussed with your neurologist.</p><a href="#eeg" data-target="eeg" class="internal-link alert-link"><span data-en="Review EEG" data-ar="مراجعة التخطيط">Review EEG</span><span class="rtl-flip">→</span></a></div></div>
+          <div class="alert-card blue-alert"><span>i</span><div><b data-en="Follow-up reminder" data-ar="تذكير بالمتابعة">Follow-up reminder</b><p data-en="Your next neurology appointment is in 12 days." data-ar="موعدك القادم مع طبيب الأعصاب خلال 12 يومًا.">Your next neurology appointment is in 12 days.</p></div></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- AI ASSISTANT -->
+    <section id="assistant" class="screen">
+      <header class="topbar">
+        <div><p class="eyebrow" data-en="AI Care" data-ar="رعاية بالذكاء الاصطناعي">AI Care</p><h1 data-en="AI Assistant" data-ar="المساعد الذكي">AI Assistant</h1></div>
+        <span class="badge">NeuroGuard AI · v1.0</span>
+      </header>
+
+      <div class="assistant-layout">
+        <!-- Left Sidebar -->
+        <aside class="assistant-side left-side">
+          <div class="chat-sidebar-panel">
+            <button class="new-chat-btn" data-en="+ New chat" data-ar="+ محادثة جديدة">+ New chat</button>
+            
+            <div class="role-selector">
+              <label data-en="I am a" data-ar="أنا">I am a</label>
+              <div class="role-options">
+                <button class="role-btn active" data-role="patient" data-en="Patient" data-ar="مريض">Patient</button>
+                <button class="role-btn" data-role="doctor" data-en="Doctor" data-ar="طبيب">Doctor</button>
+              </div>
+            </div>
+
+              <div class="history-section" id="chatHistory">
+              <span class="history-title" data-en="Chat history" data-ar="المحادثات السابقة">Chat history</span>
+              </div>
+          </div>
+        </aside>
+
+        <div class="chat">
+          <div class="chat-head"><div><span class="online"></span><div><b>NeuroGuard AI</b><small><span data-en="Online" data-ar="متصل">Online</span> · <span data-en="Medical guidance assistant" data-ar="مساعد إرشادي طبي">Medical guidance assistant</span></small></div></div><span>•••</span></div>
+          <div class="chat-body" id="chatBody">
+            <div class="message ai"><span class="chat-avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M9 4.5c-2 0-3.4 1.5-3.4 3.2 0 .6.2 1.1.4 1.6-1.1.5-1.9 1.6-1.9 3 0 1.2.6 2.2 1.6 2.8-.2.4-.3.9-.3 1.4 0 1.9 1.6 3.5 3.6 3.5.5 0 1-.1 1.4-.3.5.8 1.4 1.3 2.4 1.3s1.9-.5 2.4-1.3c.4.2.9.3 1.4.3 2 0 3.6-1.6 3.6-3.5 0-.5-.1-1-.3-1.4 1-.6 1.6-1.6 1.6-2.8 0-1.4-.8-2.5-1.9-3 .2-.5.4-1 .4-1.6 0-1.7-1.4-3.2-3.4-3.2-.6 0-1.1.1-1.6.4C14.4 3.5 13.3 3 12 3s-2.4.5-3 1.9c-.5-.3-1-.4-1.6-.4Z"/><path d="M12 4.5v15"/></svg></span><div><p data-en="Hi Abeer! I'm NeuroGuard AI. I can help you understand symptoms, explain EEG findings, and guide you toward the right next step." data-ar="أهلاً عبير! أنا NeuroGuard AI. أقدر أساعدك تفهمي الأعراض، وأشرحلك نتائج تخطيط الدماغ، وأدلّك على الخطوة الصح الجاية.">Hi Abeer! I'm NeuroGuard AI. I can help you understand symptoms, explain EEG findings, and guide you toward the right next step.</p><div class="answer-meta"><span><span data-en="Source" data-ar="المصدر">Source</span>: WHO · <span data-en="Clinical guidance" data-ar="إرشادات سريرية">Clinical guidance</span></span><span><span data-en="Confidence" data-ar="الثقة">Confidence</span> <b>94%</b></span></div></div></div>
+            <div class="suggested"><span data-en="Suggested questions" data-ar="أسئلة مقترحة">Suggested questions</span>
+              <button class="preset-btn" data-en="What does regional slowing mean?" data-ar="ايه معنى التباطؤ الإقليمي؟">What does regional slowing mean?</button>
+              <button class="preset-btn" data-en="When should I contact a doctor?" data-ar="امتى لازم أكلم الدكتور؟">When should I contact a doctor?</button>
+              <button class="preset-btn" data-en="Explain my EEG timeline" data-ar="اشرحلي جدول تخطيط الدماغ بتاعي">Explain my EEG timeline</button>
+            </div>
+            <div class="message user"><div><p data-en="What should I do if a seizure lasts longer than usual?" data-ar="أعمل إيه لو النوبة استمرت أطول من المعتاد؟">What should I do if a seizure lasts longer than usual?</p></div></div>
+            <div class="message ai"><span class="chat-avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M9 4.5c-2 0-3.4 1.5-3.4 3.2 0 .6.2 1.1.4 1.6-1.1.5-1.9 1.6-1.9 3 0 1.2.6 2.2 1.6 2.8-.2.4-.3.9-.3 1.4 0 1.9 1.6 3.5 3.6 3.5.5 0 1-.1 1.4-.3.5.8 1.4 1.3 2.4 1.3s1.9-.5 2.4-1.3c.4.2.9.3 1.4.3 2 0 3.6-1.6 3.6-3.5 0-.5-.1-1-.3-1.4 1-.6 1.6-1.6 1.6-2.8 0-1.4-.8-2.5-1.9-3 .2-.5.4-1 .4-1.6 0-1.7-1.4-3.2-3.4-3.2-.6 0-1.1.1-1.6.4C14.4 3.5 13.3 3 12 3s-2.4.5-3 1.9c-.5-.3-1-.4-1.6-.4Z"/><path d="M12 4.5v15"/></svg></span>
+                <div><p data-en="If a seizure lasts 5 minutes or longer, or repeats without recovery, seek emergency medical help immediately. Keep the person safe, clear nearby objects, and do not put anything in their mouth." data-ar="لو النوبة استمرت 5 دقائق أو أكتر، أو اتكررت من غير ما الشخص يفيق، لازم تطلب إسعاف فورًا. حافظ على سلامة الشخص، وابعد أي حاجة جنبه ممكن تأذيه، وماتحطش أي حاجة في فمه.">If a seizure lasts 5 minutes or longer, or repeats without recovery, seek emergency medical help immediately. Keep the person safe, clear nearby objects, and do not put anything in their mouth.</p><div class="urgent-tool">
+                  </div><div class="answer-meta"><span><span data-en="Source" data-ar="المصدر">Source</span>: WHO · <span data-en="Epilepsy guidance" data-ar="إرشادات الصرع">Epilepsy guidance</span></span><span><span data-en="Confidence" data-ar="الثقة">Confidence</span> <b>97%</b></span>
+                    </div></div></div>
+          </div>
+          <div class="chat-input"><span>＋</span><input id="chatInput" data-en-ph="Describe a symptom or ask a question..." data-ar-ph="اوصف عرض أو اسأل سؤال..." placeholder="Describe a symptom or ask a question..." /><button id="sendBtn" data-en="Send" data-ar="إرسال">Send ↑</button></div>
+        </div>
+
+        <!-- Quick Symptom Categories (Spacious & Large buttons style) -->
+        <aside class="assistant-side right-side">
+          <div class="side-section">
+            <h3 data-en="Quick symptom categories" data-ar="فئات الأعراض السريعة">Quick symptom categories</h3>
+            
+            <div class="symptom-category-group">
+              <h4 data-en="Stroke-related symptoms" data-ar="أعراض مرتبطة بالجلطات">Stroke-related symptoms</h4>
+              <div class="quick-grid">
+                <button class="symptom-btn" data-en="Sudden weakness" data-ar="ضعف مفاجئ">Sudden weakness</button>
+                <button class="symptom-btn" data-en="Facial drooping" data-ar="تدلي الوجه">Facial drooping</button>
+                <button class="symptom-btn" data-en="Speech difficulty" data-ar="صعوبة في الكلام">Speech difficulty</button>
+                <button class="symptom-btn" data-en="Sudden vision changes" data-ar="تغيرات مفاجئة في الرؤية">Sudden vision changes</button>
+                <button class="symptom-btn" data-en="Loss of balance" data-ar="فقدان التوازن">Loss of balance</button>
+                <button class="symptom-btn" data-en="Sudden confusion" data-ar="ارتباك مفاجئ">Sudden confusion</button>
+              </div>
+            </div>
+
+            <div class="symptom-category-group">
+              <h4 data-en="Seizure-related symptoms" data-ar="أعراض مرتبطة بالنوبات">Seizure-related symptoms</h4>
+              <div class="quick-grid">
+                <button class="symptom-btn" data-en="Loss of awareness" data-ar="فقدان الوعي">Loss of awareness</button>
+                <button class="symptom-btn" data-en="Unusual movements" data-ar="حركات غير معتادة">Unusual movements</button>
+                <button class="symptom-btn" data-en="Unusual sensations" data-ar="إحساس غير معتاد">Unusual sensations</button>
+                <button class="symptom-btn" data-en="Memory loss after an episode" data-ar="فقدان الذاكرة بعد النوبة">Memory loss after an episode</button>
+                <button class="symptom-btn" data-en="Confusion after an episode" data-ar="ارتباك بعد النوبة">Confusion after an episode</button>
+                <button class="symptom-btn" data-en="Seizure-like episode" data-ar="نوبة تشبه الصرع">Seizure-like episode</button>
+              </div>
+            </div>
+
+            <div class="symptom-category-group">
+              <h4 data-en="Other" data-ar="أخرى">Other</h4>
+              <div class="quick-grid">
+                <button class="symptom-btn" data-en="Headache" data-ar="صداع">Headache</button>
+                <button class="symptom-btn" data-en="Dizziness" data-ar="دوخة">Dizziness</button>
+                <button class="symptom-btn" data-en="Other symptom" data-ar="عرض آخر">Other symptom</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="side-section"><span class="eyebrow" data-en="Suggested" data-ar="مقترح">Suggested</span><p class="tip" data-en="Review your latest EEG before your next appointment." data-ar="راجع آخر تخطيط دماغ قبل موعدك القادم.">Review your latest EEG before your next appointment.</p></div>
+        </aside>
+      </div>
+
+      <!-- Evidence-aware & Safety first stacked vertically on the left -->
+      <div class="chat-footer-tips">
+        <span data-en="✓ Evidence-aware: Uses medical sources where available." data-ar="✓ مبني على الأدلة: يستخدم مصادر طبية موثوقة عند توفرها.">✓ Evidence-aware: Uses medical sources where available.</span>
+        <span data-en="! Safety first: Not a replacement for a doctor." data-ar="! السلامة أولاً: لا يغني عن استشارة الطبيب.">! Safety first: Not a replacement for a doctor.</span>
+      </div>
+    </section>
+
+    <!-- JOURNEY -->
+    <section id="journey" class="screen">
+      <header class="topbar"><div><p class="eyebrow" data-en="Monitoring" data-ar="المتابعة">Monitoring</p><h1 data-en="My Neurological Journey" data-ar="رحلتي العصبية">My Neurological Journey</h1></div></header>
+      <article class="panel">
+        <div class="panel-title"><div><span class="eyebrow" data-en="Timeline" data-ar="الجدول الزمني">Timeline</span><h3 data-en="Everything that happened, in order" data-ar="كل ما حدث، بالترتيب">Everything that happened, in order</h3></div></div>
+        <div class="timeline">
+          <div class="timeline-row"><span class="timeline-dot done"></span><div><b data-en="Latest assessment completed" data-ar="اكتمل آخر تقييم">Latest assessment completed</b><p><span data-en="AI symptom assessment" data-ar="تقييم الأعراض بالذكاء الاصطناعي">AI symptom assessment</span> · <span data-en="Today" data-ar="اليوم">Today</span></p></div><span class="tag success" data-en="Complete" data-ar="مكتمل">Complete</span></div>
+          <div class="timeline-row"><span class="timeline-dot done"></span><div><b data-en="EEG report reviewed" data-ar="تمت مراجعة تقرير التخطيط">EEG report reviewed</b><p><span data-en="Regional slowing observed" data-ar="لوحظ تباطؤ إقليمي">Regional slowing observed</span> · Aug 18</p></div><span class="tag warning" data-en="Review" data-ar="مراجعة">Review</span></div>
+          <div class="timeline-row"><span class="timeline-dot done"></span><div><b data-en="First symptom logged" data-ar="أول عرض تم تسجيله">First symptom logged</b><p><span data-en="Occasional dizziness" data-ar="دوخة متقطعة">Occasional dizziness</span> · Aug 05</p></div><span class="tag success" data-en="Complete" data-ar="مكتمل">Complete</span></div>
+          <div class="timeline-row"><span class="timeline-dot"></span><div><b data-en="Follow-up appointment" data-ar="موعد المتابعة">Follow-up appointment</b><p><span data-en="Neurology consultation" data-ar="استشارة عصبية">Neurology consultation</span> · Aug 30</p></div><span class="tag" data-en="Upcoming" data-ar="قادم">Upcoming</span></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- EEG -->
+    <section id="eeg" class="screen">
+      <header class="topbar"><div><p class="eyebrow" data-en="Neurological monitoring" data-ar="المتابعة العصبية">Neurological monitoring</p><h1 data-en="EEG &amp; Seizure Risk" data-ar="تخطيط الدماغ ومخاطر النوبات">EEG &amp; Seizure Risk</h1></div><span class="tag warning" data-en="Review recommended" data-ar="يُنصح بالمراجعة">Review recommended</span></header>
+
+      <div class="eeg-top">
+        <article class="panel"><div class="section-head"><div><span class="eyebrow" data-en="Current estimate" data-ar="التقدير الحالي">Current estimate</span><h3 data-en="Seizure risk" data-ar="خطر النوبات">Seizure risk</h3></div><span class="risk-badge">62%</span></div><div class="risk-bar"><span></span></div><p><span data-en="Risk estimate increased from" data-ar="ارتفع تقدير الخطر من">Risk estimate increased from</span> <b>51%</b> <span data-en="to" data-ar="إلى">to</span> <b>62%</b> <span data-en="after the latest EEG findings." data-ar="بعد نتائج آخر تخطيط دماغ.">after the latest EEG findings.</span></p><div class="risk-foot"><span data-en="Low" data-ar="منخفض">Low</span><span data-en="Moderate" data-ar="متوسط">Moderate</span><span data-en="High" data-ar="مرتفع">High</span></div></article>
+        <article class="panel"><span class="eyebrow" data-en="Latest test" data-ar="آخر فحص">Latest test</span><h3>EEG #3</h3><p class="muted">Aug 18, 2026 · 10:32 AM</p><div class="finding"><span class="status abnormal" data-en="Abnormal" data-ar="غير طبيعي">Abnormal</span><b data-en="Epileptiform activity" data-ar="نشاط صرعي">Epileptiform activity</b><small data-en="Requires clinical review." data-ar="يتطلب مراجعة طبية.">Requires clinical review.</small></div></article>
+      </div>
+
+      <article class="panel">
+        <div class="panel-title"><div><span class="eyebrow" data-en="EEG Timeline" data-ar="جدول التخطيط الزمني">EEG Timeline</span><h3 data-en="How electrical findings changed alongside seizure-risk estimates." data-ar="كيف تغيرت النتائج الكهربائية مع تقديرات خطر النوبات.">How electrical findings changed alongside seizure-risk estimates.</h3></div></div>
+        <div class="eeg-grid">
+          <div class="eeg-card normal"><div><b>EEG #1</b><span class="status normal-status" data-en="Normal" data-ar="طبيعي">Normal</span></div><small data-en="No abnormality detected" data-ar="لم يتم رصد أي خلل">No abnormality detected</small><div class="wave normal-wave"></div></div>
+          <div class="eeg-card abnormal"><div><b>EEG #2</b><span class="status abnormal" data-en="Abnormal" data-ar="غير طبيعي">Abnormal</span></div><small data-en="Regional slowing" data-ar="تباطؤ إقليمي">Regional slowing</small><div class="wave"></div></div>
+          <div class="eeg-card abnormal"><div><b>EEG #3</b><span class="status abnormal" data-en="Abnormal" data-ar="غير طبيعي">Abnormal</span></div><small data-en="Epileptiform activity" data-ar="نشاط صرعي">Epileptiform activity</small><div class="wave"></div></div>
+        </div>
+        <div class="arrow-line">↓</div>
+        <div class="risk-increase"><b data-en="Risk increased" data-ar="ارتفع الخطر">Risk increased</b><span><span data-en="PSE risk estimate moved from" data-ar="تحرك تقدير خطر PSE من">PSE risk estimate moved from</span> 51% <span data-en="to" data-ar="إلى">to</span> 62%.</span></div>
+      </article>
+    </section>
+
+    <!-- ALERTS -->
+    <section id="alerts" class="screen">
+      <header class="topbar"><div><p class="eyebrow" data-en="Attention" data-ar="انتبه">Attention</p><h1 data-en="Safety Alerts" data-ar="تنبيهات السلامة">Safety Alerts</h1></div><span class="alert-count">2</span></header>
+      <article class="panel">
+        <div class="alert-card warning-alert"><span>!</span><div><b data-en="EEG finding needs review" data-ar="نتيجة تخطيط الدماغ تحتاج مراجعة">EEG finding needs review</b><p data-en="Your latest report contains a finding that should be discussed with your neurologist." data-ar="يحتوي تقريرك الأخير على نتيجة يجب مناقشتها مع طبيب الأعصاب.">Your latest report contains a finding that should be discussed with your neurologist.</p><a href="#eeg" data-target="eeg" class="internal-link alert-link"><span data-en="Review EEG" data-ar="مراجعة التخطيط">Review EEG</span><span class="rtl-flip">→</span></a></div></div>
+        <div class="alert-card blue-alert"><span>i</span><div><b data-en="Follow-up reminder" data-ar="تذكير بالمتابعة">Follow-up reminder</b><p data-en="Your next neurology appointment is in 12 days." data-ar="موعدك القادم مع طبيب الأعصاب خلال 12 يومًا.">Your next neurology appointment is in 12 days.</p></div></div>
+      </article>
+    </section>
+
+    <!-- ARTICLES -->
+    <section id="articles" class="screen">
+      <header class="topbar"><div><p class="eyebrow" data-en="Knowledge hub" data-ar="مركز المعرفة">Knowledge hub</p><h1 data-en="Articles &amp; Insights" data-ar="مقالات ورؤى">Articles &amp; Insights</h1></div><button class="btn secondary" data-en="Browse all" data-ar="تصفح الكل">Browse all</button></header>
+      <div class="featured-article"><div><span class="badge" data-en="Trending · Neurology" data-ar="رائج · طب الأعصاب">Trending · Neurology</span><h2 data-en="What recent research tells us about seizure warning signs" data-ar="ماذا تخبرنا الأبحاث الحديثة عن علامات إنذار النوبات">What recent research tells us about seizure warning signs</h2><p data-en="A practical, easy-to-understand overview of new findings and what they may mean for patients." data-ar="نظرة عملية وسهلة الفهم على النتائج الجديدة وما قد تعنيه للمرضى.">A practical, easy-to-understand overview of new findings and what they may mean for patients.</p><button class="btn primary"><span data-en="Read article" data-ar="اقرأ المقال">Read article</span> →</button></div><div class="article-art"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" width="34" height="34"><path d="M9 4.5c-2 0-3.4 1.5-3.4 3.2 0 .6.2 1.1.4 1.6-1.1.5-1.9 1.6-1.9 3 0 1.2.6 2.2 1.6 2.8-.2.4-.3.9-.3 1.4 0 1.9 1.6 3.5 3.6 3.5.5 0 1-.1 1.4-.3.5.8 1.4 1.3 2.4 1.3s1.9-.5 2.4-1.3c.4.2.9.3 1.4.3 2 0 3.6-1.6 3.6-3.5 0-.5-.1-1-.3-1.4 1-.6 1.6-1.6 1.6-2.8 0-1.4-.8-2.5-1.9-3 .2-.5.4-1 .4-1.6 0-1.7-1.4-3.2-3.4-3.2-.6 0-1.1.1-1.6.4C14.4 3.5 13.3 3 12 3s-2.4.5-3 1.9c-.5-.3-1-.4-1.6-.4Z"/><path d="M12 4.5v15"/></svg></div></div>
+      <div class="section-head"><div><span class="eyebrow" data-en="For you" data-ar="لك">For you</span><h3 data-en="Recommended articles" data-ar="مقالات مقترحة">Recommended articles</h3></div></div>
+      <div class="article-grid">
+        <article class="article-card"><div class="article-image image-one"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="26" height="26"><path d="M2 12h4l2 6 4-14 2 8h4l2-6 4 6"/></svg></div><div class="article-copy"><span data-en="EEG" data-ar="تخطيط الدماغ">EEG</span><h3 data-en="How to understand an EEG report" data-ar="كيف تفهم تقرير تخطيط الدماغ">How to understand an EEG report</h3><p data-en="Key terms explained without the medical jargon." data-ar="أهم المصطلحات موضحة بدون تعقيد طبي.">Key terms explained without the medical jargon.</p><a href="#" data-en="Read more" data-ar="اقرأ المزيد">Read more →</a></div></article>
+        <article class="article-card"><div class="article-image image-two"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6l7-3Z"/><path d="M12 9v6M9 12h6"/></svg></div><div class="article-copy"><span data-en="Seizures" data-ar="النوبات">Seizures</span><h3 data-en="What to do during a seizure" data-ar="ماذا تفعل أثناء النوبة">What to do during a seizure</h3><p data-en="Simple safety steps every caregiver should know." data-ar="خطوات سلامة بسيطة يجب أن يعرفها كل مقدم رعاية.">Simple safety steps every caregiver should know.</p><a href="#" data-en="Read more" data-ar="اقرأ المزيد">Read more →</a></div></article>
+        <article class="article-card"><div class="article-image image-three"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9z"/><path d="M8 12h2l1.5-3 2 6 1.5-3h2"/></svg></div><div class="article-copy"><span data-en="Wellness" data-ar="العافية">Wellness</span><h3 data-en="Tracking symptoms effectively" data-ar="تتبع الأعراض بفعالية">Tracking symptoms effectively</h3><p data-en="Build a useful record for your next appointment." data-ar="ابنِ سجلًا مفيدًا لموعدك القادم.">Build a useful record for your next appointment.</p><a href="#" data-en="Read more" data-ar="اقرأ المزيد">Read more →</a></div></article>
+      </div>
+    </section>
+
+    <!-- DOCTORS -->
+    <section id="doctors" class="screen">
+      <header class="topbar"><div><p class="eyebrow" data-en="Care network" data-ar="شبكة الرعاية">Care network</p><h1 data-en="Find a Neurologist" data-ar="ابحث عن طبيب أعصاب">Find a Neurologist</h1></div></header>
+      <div class="doctor-layout">
+        <div class="doctor-map"><span class="map-pin big">⌖</span><div class="map-label" data-en="Nearby specialists" data-ar="أخصائيون قريبون">Nearby specialists</div><span class="fake-road a"></span><span class="fake-road b"></span><span class="fake-road c"></span></div>
+        <div class="doctor-list">
+          <div class="search-box">⌕ <span data-en="Search doctors, clinics or hospitals" data-ar="ابحث عن أطباء أو عيادات أو مستشفيات">Search doctors, clinics or hospitals</span></div>
+          <article class="doctor-card"><div class="doctor-avatar">DR</div><div><h3 data-en="Neurology Specialist" data-ar="أخصائي أعصاب">Neurology Specialist</h3><p><span data-en="Neurologist" data-ar="طبيب أعصاب">Neurologist</span> · 4.9 ★ · 0.8 km</p><span data-en="Available today" data-ar="متاح اليوم">Available today</span></div><button data-en="View" data-ar="عرض">View</button></article>
+          <article class="doctor-card"><div class="doctor-avatar">NS</div><div><h3 data-en="Neuro Care Clinic" data-ar="عيادة رعاية الأعصاب">Neuro Care Clinic</h3><p><span data-en="Neurology Center" data-ar="مركز طب الأعصاب">Neurology Center</span> · 4.8 ★ · 1.4 km</p><span data-en="Next slot tomorrow" data-ar="أقرب موعد غدًا">Next slot tomorrow</span></div><button data-en="View" data-ar="عرض">View</button></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROFILE -->
+    <section id="profile" class="screen">
+      <header class="topbar"><div><p class="eyebrow" data-en="Account" data-ar="الحساب">Account</p><h1 data-en="My Profile" data-ar="ملفي الشخصي">My Profile</h1></div></header>
+      <div class="profile-card-lg">
+        <div class="avatar-lg">AK</div>
+        <div>
+          <h2 id="profileName">Patient</h2>
+          <p data-en="Patient · NeuroGuard member" data-ar="مريض · عضو في NeuroGuard">Patient · NeuroGuard member</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="setting-row"><div><h3 data-en="Contact preferences" data-ar="تفضيلات التواصل">Contact preferences</h3><p data-en="Manage how NeuroGuard reaches you." data-ar="حدد كيف يتواصل معك NeuroGuard.">Manage how NeuroGuard reaches you.</p></div><button class="btn secondary" data-en="Edit" data-ar="تعديل">Edit</button></div>
+        <div class="setting-row"><div><h3 data-en="Medical history" data-ar="التاريخ الطبي">Medical history</h3><p data-en="Update conditions and medications." data-ar="حدّث الحالات والأدوية.">Update conditions and medications.</p></div><button class="btn secondary" data-en="Edit" data-ar="تعديل">Edit</button></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="settings" class="screen">
+      <header class="topbar"><div><p class="eyebrow" data-en="Preferences" data-ar="التفضيلات">Preferences</p><h1 data-en="Settings" data-ar="الإعدادات">Settings</h1></div></header>
+      <div class="settings-panel panel">
+        <div class="setting-row"><div><h3 data-en="Language" data-ar="اللغة">Language</h3><p data-en="Choose your preferred interface language." data-ar="اختر لغة الواجهة المفضلة لديك.">Choose your preferred interface language.</p></div>
+          <select id="langSelect">
+            <option value="en">English</option>
+            <option value="ar">العربية</option>
+          </select>
+        </div>
+        <div class="setting-row"><div><h3 data-en="Appearance" data-ar="المظهر">Appearance</h3><p data-en="Switch between light and dark visual themes." data-ar="بدّل بين المظهر الفاتح والداكن.">Switch between light and dark visual themes.</p></div>
+          <div class="appearance-options">
+            <label><input type="radio" name="appearance" id="themeLight" /> <span data-en="Light" data-ar="فاتح">Light</span></label>
+            <label><input type="radio" name="appearance" id="themeDark" /> <span data-en="Dark" data-ar="داكن">Dark</span></label>
+          </div>
+        </div>
+        <div class="setting-row"><div><h3 data-en="Safety notifications" data-ar="تنبيهات السلامة">Safety notifications</h3><p data-en="Receive urgent reminders and care alerts." data-ar="استلم تذكيرات عاجلة وتنبيهات رعاية.">Receive urgent reminders and care alerts.</p></div><label class="toggle"><input type="checkbox" checked /><span></span></label></div>
+        <div class="setting-row"><div><h3 data-en="AI answer sources" data-ar="مصادر إجابات الذكاء الاصطناعي">AI answer sources</h3><p data-en="Show source and confidence information under AI responses." data-ar="اعرض المصدر ونسبة الثقة أسفل إجابات الذكاء الاصطناعي.">Show source and confidence information under AI responses.</p></div><label class="toggle"><input type="checkbox" checked /><span></span></label></div>
+      </div>
+    </section>
+
+    <footer data-en="NeuroGuard · AI-assisted neurological care · Demo interface" data-ar="NeuroGuard · رعاية عصبية مدعومة بالذكاء الاصطناعي · واجهة تجريبية">NeuroGuard · AI-assisted neurological care · Demo interface</footer>
+  </main>
+</div>
+
+<script>
+(function(){
+  const html = document.documentElement;
+  const sections = document.querySelectorAll('.screen');
+  const navItems = document.querySelectorAll('.nav-item');
+  const internalLinks = document.querySelectorAll('.internal-link');
+
+  // ---------- TAB NAVIGATION ----------
+  function activateScreen(target){
+    if(!target) return;
+    sections.forEach(s => s.classList.toggle('active', s.id === target));
+    navItems.forEach(n => n.classList.toggle('active', n.dataset.target === target));
+    window.scrollTo({top:0, behavior:'instant' in window ? 'instant' : 'auto'});
+    if(history.replaceState) history.replaceState(null, '', '#' + target);
+  }
+
+  navItems.forEach(item=>{
+    item.addEventListener('click', e=>{
+      e.preventDefault();
+      activateScreen(item.dataset.target);
+      if(window.innerWidth <= 1024) sidebar.classList.remove('open');
+    });
+  });
+  internalLinks.forEach(link=>{
+    link.addEventListener('click', e=>{
+      e.preventDefault();
+      activateScreen(link.dataset.target);
+    });
+  });
+
+  const initial = (location.hash || '#dashboard').replace('#','');
+  activateScreen(document.getElementById(initial) ? initial : 'dashboard');
+
+  // ---------- SIDEBAR COLLAPSE ----------
+  const sidebar = document.getElementById('sidebar');
+  document.getElementById('collapseBtn').addEventListener('click', ()=>{
+    sidebar.classList.toggle('collapsed');
+  });
+
+  // ---------- THEME ----------
+  const themeToggle = document.getElementById('themeToggle');
+  const themeLight = document.getElementById('themeLight');
+  const themeDark = document.getElementById('themeDark');
+
+  function setTheme(theme){
+    html.setAttribute('data-theme', theme);
+    themeToggle.textContent = theme === 'dark' ? '🌙' : '☀️';
+    themeLight.checked = theme === 'light';
+    themeDark.checked = theme === 'dark';
+    try{ localStorage.setItem('ng-theme', theme); }catch(e){}
+  }
+  themeToggle.addEventListener('click', ()=>{
+    setTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+  themeLight.addEventListener('change', ()=> setTheme('light'));
+  themeDark.addEventListener('change', ()=> setTheme('dark'));
+
+  let savedTheme = 'dark';
+  try{ savedTheme = localStorage.getItem('ng-theme') || 'dark'; }catch(e){}
+  setTheme(savedTheme);
+
+  // ---------- LANGUAGE ----------
+  const langToggle = document.getElementById('langToggle');
+  const langSelect = document.getElementById('langSelect');
+  const i18nEls = document.querySelectorAll('[data-en]');
+  const phEls = document.querySelectorAll('[data-en-ph]');
+
+  function setLang(lang){
+    html.setAttribute('lang', lang);
+    html.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+    i18nEls.forEach(el=>{
+      const val = lang === 'ar' ? el.getAttribute('data-ar') : el.getAttribute('data-en');
+      if(val !== null) el.textContent = val;
+    });
+    phEls.forEach(el=>{
+      const val = lang === 'ar' ? el.getAttribute('data-ar-ph') : el.getAttribute('data-en-ph');
+      if(val !== null) el.setAttribute('placeholder', val);
+    });
+    langToggle.textContent = lang === 'ar' ? 'AR / EN' : 'EN / AR';
+    langSelect.value = lang;
+    try{ localStorage.setItem('ng-lang', lang); }catch(e){}
+  }
+  langToggle.addEventListener('click', ()=>{
+    setLang(html.getAttribute('lang') === 'ar' ? 'en' : 'ar');
+  });
+  langSelect.addEventListener('change', ()=> setLang(langSelect.value));
+
+  let savedLang = 'en';
+  try{ savedLang = localStorage.getItem('ng-lang') || 'en'; }catch(e){}
+  setLang(savedLang);
+
+  // ---------- ROLE BUTTONS TOGGLE ----------
+  document.querySelectorAll('.role-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  // ---------- HISTORY ITEMS TOGGLE ----------
+  document.querySelectorAll('.history-item').forEach(item => {
+    item.addEventListener('click', () => {
+      document.querySelectorAll('.history-item').forEach(i => i.classList.remove('active'));
+      item.classList.add('active');
+    });
+  });
+
+  // ---------- CHAT INTERACTION FOR SYMPTOMS AND PRESETS ----------
+  const CHAT_ENDPOINT = `${window.location.protocol === 'file:' ? 'http://127.0.0.1:8000' : window.location.origin}/api/chat`;
+  const chatBody = document.getElementById('chatBody');
+  const chatInput = document.getElementById('chatInput');
+  const sendBtn = document.getElementById('sendBtn');
+  const newChatBtn = document.querySelector('.new-chat-btn');
+  const historyContainer = document.getElementById('chatHistory');
+  const welcomeMessage = chatBody.querySelector('.message.ai p');
+  const userName = document.getElementById('userName');
+  const userAvatar = document.getElementById('userAvatar');
+  const profileName = document.getElementById('profileName');
+
+  let currentUser = { fullName: 'Patient', role: 'patient', email: '' };
+  let currentChat = { id: String(Date.now()), title: '', messages: [] };
+  let chatHistory = [];
+
+  try {
+    currentUser = JSON.parse(localStorage.getItem('ng_user') || '{}') || {};
+    if (typeof currentUser !== 'object') currentUser = {};
+  } catch (error) {}
+  currentUser.fullName = currentUser.fullName || 'Patient';
+  const historyKey = `ng-chat-history-${currentUser.email || currentUser.fullName}`;
+
+  try {
+    chatHistory = JSON.parse(localStorage.getItem(historyKey) || '[]');
+  } catch (error) {
+    chatHistory = [];
+  }
+
+  function updateUserIdentity() {
+    const name = currentUser.fullName;
+    const initials = name.split(/\s+/).map(part => part[0]).join('').slice(0, 2).toUpperCase();
+    userName.textContent = name;
+    profileName.textContent = name;
+    userAvatar.textContent = initials || 'U';
+    if (welcomeMessage) {
+      const english = `Hi ${name}! I'm NeuroGuard AI. I can help you understand symptoms, explain EEG findings, and guide you toward the right next step.`;
+      const arabic = `أهلاً ${name}! أنا NeuroGuard AI. أقدر أساعدك تفهمي الأعراض، وأشرحلك نتائج تخطيط الدماغ، وأدلّك على الخطوة الصح الجاية.`;
+      welcomeMessage.setAttribute('data-en', english);
+      welcomeMessage.setAttribute('data-ar', arabic);
+      welcomeMessage.textContent = html.getAttribute('lang') === 'ar' ? arabic : english;
+    }
+  }
+
+  function persistChatHistory() {
+    if (!currentChat.messages.length) return;
+    currentChat.title = currentChat.title || currentChat.messages[0].text.slice(0, 42);
+    const existingIndex = chatHistory.findIndex(chat => chat.id === currentChat.id);
+    if (existingIndex >= 0) chatHistory[existingIndex] = currentChat;
+    else chatHistory.unshift(currentChat);
+    try { localStorage.setItem(historyKey, JSON.stringify(chatHistory.slice(0, 30))); } catch (error) {}
+    renderChatHistory();
+  }
+
+  function renderChatHistory() {
+    historyContainer.querySelectorAll('.history-item').forEach(item => item.remove());
+    chatHistory.forEach(chat => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = `history-item${chat.id === currentChat.id ? ' active' : ''}`;
+      item.textContent = chat.title || 'New chat';
+      item.addEventListener('click', () => loadChat(chat));
+      historyContainer.appendChild(item);
+    });
+  }
+
+  function showWelcomeMessage() {
+    chatBody.querySelectorAll('.message').forEach(message => message.remove());
+    appendMessage(welcomeMessage.getAttribute(html.getAttribute('lang') === 'ar' ? 'data-ar' : 'data-en'), 'ai');
+  }
+
+  function loadChat(chat) {
+    currentChat = chat;
+    chatBody.querySelectorAll('.message').forEach(message => message.remove());
+    chat.messages.forEach(message => appendMessage(message.text, message.sender, message.metadata, false));
+    renderChatHistory();
+  }
+
+  async function startNewChat() {
+    persistChatHistory();
+    currentChat = { id: String(Date.now()), title: '', messages: [] };
+    showWelcomeMessage();
+    renderChatHistory();
+    try { await fetch(`${CHAT_ENDPOINT.replace('/api/chat', '')}/api/clear`, { method: 'POST' }); } catch (error) {}
+  }
+
+  updateUserIdentity();
+  chatBody.querySelectorAll('.message').forEach((message, index) => { if (index > 0) message.remove(); });
+  renderChatHistory();
+
+  function appendMessage(text, sender = 'user', metadata = '', record = true) {
+    const msgDiv = document.createElement('div');
+    msgDiv.className = `message ${sender}`;
+    if (sender === 'ai') {
+      const avatar = document.createElement('span');
+      avatar.className = 'chat-avatar';
+      avatar.textContent = 'AI';
+      msgDiv.appendChild(avatar);
+    }
+
+    const content = document.createElement('div');
+    const paragraph = document.createElement('p');
+    paragraph.textContent = text;
+    content.appendChild(paragraph);
+
+    if (metadata) {
+      const meta = document.createElement('div');
+      meta.className = 'answer-meta';
+      meta.textContent = metadata;
+      content.appendChild(meta);
+    }
+
+    msgDiv.appendChild(content);
+    chatBody.insertBefore(msgDiv, chatBody.querySelector('.suggested'));
+    if (record && (sender === 'user' || sender === 'ai')) {
+      currentChat.messages.push({ text, sender, metadata });
+      if (sender === 'user') currentChat.title = currentChat.title || text.slice(0, 42);
+      persistChatHistory();
+    }
+    chatBody.scrollTop = chatBody.scrollHeight;
+  }
+
+  function setChatLoading(isLoading) {
+    sendBtn.disabled = isLoading;
+    chatInput.disabled = isLoading;
+    sendBtn.textContent = isLoading ? 'Sending...' : 'Send ↑';
+  }
+
+  function formatAssistantAnswer(answer) {
+    const sourcePattern = /^(Sources|المصادر|来源|出典|출처|Источники):/i;
+    const lines = answer.split('\n');
+    const sourceLine = lines.find(line => sourcePattern.test(line.trim())) || '';
+    const answerText = lines.filter(line => !sourcePattern.test(line.trim())).join(' ');
+    const sentences = answerText.split(/(?<=[.!?؟。！])\s+/).filter(Boolean).slice(0, 5);
+    return `${sentences.join(' ')}${sourceLine ? `\n${sourceLine.trim()}` : ''}`.trim();
+  }
+
+  async function handleUserMessage(text) {
+    const message = text.trim();
+    if (!message || sendBtn.disabled) return;
+
+    appendMessage(message, 'user');
+    chatInput.value = '';
+    setChatLoading(true);
+
+    try {
+      const response = await fetch(CHAT_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          message,
+          answer_style: 'direct, specific, maximum five sentences, same language as the message, with retrieved document source',
+          role: document.querySelector('.role-btn.active')?.dataset.role || 'patient'
+        })
+      });
+
+      const result = await response.json();
+      if (!response.ok || result.status === 'error' || result.error) {
+        throw new Error(result.error || `HTTP ${response.status}`);
+      }
+
+      if (!result.answer) throw new Error('The backend returned no answer.');
+
+      const metadata = result.emergency
+        ? (/[\u0600-\u06ff]/.test(message)
+          ? 'إرشادات طارئة من NeuroGuard. اطلب المساعدة الطبية فورًا.'
+          : 'Emergency guidance returned by NeuroGuard. Seek urgent medical help.')
+        : (/[\u0600-\u06ff]/.test(message)
+          ? 'الإجابة مبنية على مستندات NeuroGuard المسترجعة.'
+          : 'Answer based on the retrieved NeuroGuard documents.');
+      appendMessage(formatAssistantAnswer(result.answer), 'ai', metadata);
+    } catch (error) {
+      console.error('Chat request failed:', error);
+      const errorMessage = /[\u0600-\u06ff]/.test(message)
+        ? 'تعذر الاتصال بالمساعد حاليًا. تأكد من تشغيل الخادم ثم حاول مرة أخرى.'
+        : 'Unable to connect to the assistant. Make sure the backend is running and try again.';
+      appendMessage(errorMessage, 'ai', 'Backend connection error');
+    } finally {
+      setChatLoading(false);
+      chatInput.focus();
+    }
+  }
+
+  newChatBtn.addEventListener('click', startNewChat);
+
+  sendBtn.addEventListener('click', () => handleUserMessage(chatInput.value));
+  chatInput.addEventListener('keypress', (e) => {
+    if(e.key === 'Enter') handleUserMessage(chatInput.value);
+  });
+
+  document.querySelectorAll('.symptom-btn, .preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const currentLang = html.getAttribute('lang');
+      const textToSend = currentLang === 'ar' ? btn.getAttribute('data-ar') : btn.getAttribute('data-en');
+      handleUserMessage(textToSend);
+    });
+  });
+
+})();
+</script>
+</body>
+</html>

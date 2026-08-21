@@ -1,0 +1,157 @@
+/* =====================================================
+   NEUROGUARD — SHARED THEME
+   Single source of truth for design tokens, fonts and
+   base styles. Linked by dashboard.html,
+   clinical-dashboard.html and neuroguard.html.
+===================================================== */
+@import url("https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap");
+
+/* -----------------------------------------------------
+   CANONICAL TOKENS — LIGHT
+----------------------------------------------------- */
+:root {
+    --bg-body: #f7f9fc;
+    --bg-card: #ffffff;
+    --bg-card-subtle: #f7f9fc;
+    --bg-sidebar: #ffffff;
+    --border-color: #e1e7ef;
+    --border-subtle: #dfe6ef;
+    --text-main: #071b3a;
+    --text-body: #0f172a;
+    --text-muted: #647b98;
+    --text-sub: #58708f;
+    --primary: #2463eb;
+    --primary-hover: #1854d1;
+    --active-item-bg: #edf4ff;
+    --active-item-color: #2463eb;
+    --hover-item-bg: #f2f4f7;
+    --input-bg: #ffffff;
+    --input-border: #dce4ee;
+    --badge-neutral-bg: #f4f7fb;
+    --badge-neutral-text: #48607f;
+    --grid-line: #e7edf4;
+    --shadow-subtle: 0 1px 2px rgba(15, 23, 42, .03);
+
+    /* semantic accents (shared by all three pages) */
+    --accent-2: #7c5cff;
+    --success: #16a34a;
+    --warning: #d97706;
+    --danger: #dc2626;
+}
+
+/* -----------------------------------------------------
+   CANONICAL TOKENS — DARK
+----------------------------------------------------- */
+body.dark-mode {
+    --bg-body: #090e1a;
+    --bg-card: #0f172a;
+    --bg-card-subtle: #162238;
+    --bg-sidebar: #0b1120;
+    --border-color: #1e293b;
+    --border-subtle: #1e293b;
+    --text-main: #f8fafc;
+    --text-body: #e2e8f0;
+    --text-muted: #94a3b8;
+    --text-sub: #cbd5e1;
+    --primary: #3b82f6;
+    --primary-hover: #2563eb;
+    --active-item-bg: #1e293b;
+    --active-item-color: #60a5fa;
+    --hover-item-bg: #162238;
+    --input-bg: #111c34;
+    --input-border: #24344d;
+    --badge-neutral-bg: #17243b;
+    --badge-neutral-text: #94a3b8;
+    --grid-line: #1e293b;
+    --shadow-subtle: 0 4px 12px rgba(0, 0, 0, .2);
+
+    --accent-2: #8b6bff;
+    --success: #22c55e;
+    --warning: #f5a524;
+    --danger: #ef4444;
+}
+
+/* -----------------------------------------------------
+   ALIASES
+   neuroguard.html's component CSS was written against a
+   different token vocabulary. These map its names onto
+   the canonical tokens above.
+
+   Declared on `body` (not `:root`) on purpose: custom
+   properties are substituted on the element that
+   declares them, and the dark palette is defined on
+   `body.dark-mode` — declaring the aliases here is what
+   makes them follow the theme switch.
+----------------------------------------------------- */
+body {
+    --bg: var(--bg-body);
+    --panel-bg: var(--bg-card);
+    --panel-bg-2: var(--bg-card-subtle);
+    --border: var(--border-color);
+    --text: var(--text-main);
+    --text-dim: var(--text-muted);
+    --accent: var(--primary);
+    --shadow: var(--shadow-subtle);
+
+    --sidebar-bg: var(--bg-sidebar);
+    --sidebar-bg-2: var(--bg-card-subtle);
+    --sidebar-text: var(--text-sub);
+    --sidebar-text-dim: var(--text-muted);
+    --sidebar-active-bg: var(--active-item-bg);
+    --sidebar-border: var(--border-color);
+    --sidebar-heading: var(--text-main);
+    --sidebar-hover-bg: var(--hover-item-bg);
+}
+
+/* -----------------------------------------------------
+   GLOBAL / RESET
+----------------------------------------------------- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Cairo", "Tahoma", sans-serif;
+    background: var(--bg-body);
+    color: var(--text-body);
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+html[dir="rtl"] body {
+    font-family: "Cairo", "Segoe UI", Tahoma, Arial, sans-serif;
+    letter-spacing: 0;
+}
+
+button, input, select {
+    font-family: inherit;
+}
+
+button, a, select {
+    cursor: pointer;
+}
+
+/* -----------------------------------------------------
+   SHARED BRAND MARK
+----------------------------------------------------- */
+.brand-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.brand-icon svg {
+    width: 18px;
+    height: 18px;
+}
