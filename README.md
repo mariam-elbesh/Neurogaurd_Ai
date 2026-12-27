@@ -1,10 +1,10 @@
 # NeuroGuard
 
+**[Live demo](https://neurogaurdai.vercel.app)**
+
 An AI assistant for post-stroke care. It answers questions from the medical documents you give it, with a separate view for doctors and a separate view for patients.
 
 Built for the Port Said AI Hackathon with team AI Avengers, where it reached the Top 5.
-
-**Live:** https://neurogaurdai.vercel.app
 
 ## How it works
 
